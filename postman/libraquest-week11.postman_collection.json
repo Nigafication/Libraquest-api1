@@ -1,0 +1,33 @@
+{
+  "info": {
+    "name": "LibraQuest Week 11 CRUD and Validation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001/api/v1" },
+    { "key": "hubKey", "value": "dev-hub-key" },
+    { "key": "host", "value": "SOR-0001" },
+    { "key": "secondHost", "value": "SOR-0005" },
+    { "key": "player", "value": "SOR-0006" },
+    { "key": "setId", "value": "2" },
+    { "key": "code", "value": "482913" }
+  ],
+  "item": [
+    { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+    { "name": "List own question sets", "request": { "method": "GET", "header": [{ "key": "X-Demo-User", "value": "{{host}}" }], "url": "{{baseUrl}}/question-sets" } },
+    { "name": "Create question set", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-Demo-User", "value": "{{host}}" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Philippine Literature\",\n  \"subject\": \"Literature\",\n  \"is_public\": true\n}" }, "url": "{{baseUrl}}/question-sets" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('status is 201', () => pm.response.to.have.status(201));", "if (pm.response.code === 201) pm.collectionVariables.set('createdSetId', pm.response.json().id);"] } }] },
+    { "name": "Read one question set", "request": { "method": "GET", "header": [{ "key": "X-Demo-User", "value": "{{host}}" }], "url": "{{baseUrl}}/question-sets/{{setId}}" } },
+    { "name": "Update question set", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-Demo-User", "value": "{{host}}" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Library Fundamentals Updated\"\n}" }, "url": "{{baseUrl}}/question-sets/{{setId}}" } },
+    { "name": "Delete question set in use", "request": { "method": "DELETE", "header": [{ "key": "X-Demo-User", "value": "{{host}}" }], "url": "{{baseUrl}}/question-sets/1" } },
+    { "name": "Validation failure", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-Demo-User", "value": "{{host}}" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"ab\",\n  \"is_public\": \"yes\"\n}" }, "url": "{{baseUrl}}/question-sets" } },
+    { "name": "Player forbidden from host module", "request": { "method": "GET", "header": [{ "key": "X-Demo-User", "value": "{{player}}" }], "url": "{{baseUrl}}/question-sets" } },
+    { "name": "Start session", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-Demo-User", "value": "{{host}}" }], "body": { "mode": "raw", "raw": "{\n  \"question_set_id\": 1\n}" }, "url": "{{baseUrl}}/sessions" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('status is 201', () => pm.response.to.have.status(201));", "if (pm.response.code === 201) pm.collectionVariables.set('newCode', pm.response.json().code);"] } }] },
+    { "name": "Read session", "request": { "method": "GET", "url": "{{baseUrl}}/sessions/{{code}}" } },
+    { "name": "Join session", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-Demo-User", "value": "{{player}}" }], "body": { "mode": "raw", "raw": "{\n  \"nickname\": \"QuestPlayer\"\n}" }, "url": "{{baseUrl}}/sessions/{{code}}/players" } },
+    { "name": "Rejoin same session", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-Demo-User", "value": "{{player}}" }], "body": { "mode": "raw", "raw": "{\n  \"nickname\": \"DifferentNameIgnored\"\n}" }, "url": "{{baseUrl}}/sessions/{{code}}/players" } },
+    { "name": "List players", "request": { "method": "GET", "url": "{{baseUrl}}/sessions/{{code}}/players" } },
+    { "name": "Start session status", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-Demo-User", "value": "{{host}}" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"RUNNING\"\n}" }, "url": "{{baseUrl}}/sessions/{{code}}" } },
+    { "name": "Close session", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-Demo-User", "value": "{{host}}" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"CLOSED\"\n}" }, "url": "{{baseUrl}}/sessions/{{code}}" } },
+    { "name": "Hub results", "request": { "method": "GET", "header": [{ "key": "X-Hub-Key", "value": "{{hubKey}}" }], "url": "{{baseUrl}}/results" } }
+  ]
+}

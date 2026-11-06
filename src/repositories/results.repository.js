@@ -7,7 +7,7 @@ async function findFinishedGamePlayers(since) {
   const sql = `
     SELECT
       s.join_code AS session_code,
-      s."createdAt" AS started_at,
+      COALESCE(s.started_at, s."createdAt") AS started_at,
       s.ended_at,
       u.school_id,
       p.nickname,
@@ -18,7 +18,7 @@ async function findFinishedGamePlayers(since) {
       ON p.session_id = s.session_id
     JOIN users AS u
       ON u.user_id = p.user_id
-    WHERE s.status = 'completed'
+    WHERE s.status IN ('completed', 'CLOSED')
       AND (
         CAST(:since AS timestamptz) IS NULL
         OR s.ended_at > CAST(:since AS timestamptz)

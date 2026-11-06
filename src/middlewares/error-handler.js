@@ -1,17 +1,24 @@
-// Last stop for any error thrown in a route. Four arguments = error handler.
-// The client gets clean JSON; the stack trace stays in the server log.
+const { constraintOf } = require('../errors/db-errors');
+const constraintMap = require('../errors/constraint-map');
+const GENERIC_CONFLICT = { status: 409, code: 'CONFLICT', message: 'That change conflicts with data that already exists.' };
+
 function errorHandler(err, req, res, next) {
-  console.error(err);
-
+  const constraint = constraintOf(err);
+  if (constraint) {
+    const known = constraintMap[constraint] || GENERIC_CONFLICT;
+    return res.status(known.status).json({ error: { code: known.code, message: known.message } });
+  }
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: { code: 'INVALID_JSON', message: 'The request body is not valid JSON.' } });
+  }
   const status = err.status || 500;
-  const isServerFault = status >= 500;
-
-  res.status(status).json({
-    error: {
-      code: isServerFault ? 'INTERNAL_ERROR' : err.code || 'BAD_REQUEST',
-      message: isServerFault ? 'Something went wrong on the server.' : err.message,
-    },
-  });
+  if (status < 500) {
+    const body = { code: err.code || 'BAD_REQUEST', message: err.message };
+    if (err.details) body.details = err.details;
+    return res.status(status).json({ error: body });
+  }
+  console.error(err);
+  return res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Something went wrong on the server.' } });
 }
 
 module.exports = errorHandler;
