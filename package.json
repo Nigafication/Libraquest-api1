@@ -15,10 +15,11 @@
     "db:reset": "node scripts/db-wipe.js && sequelize-cli db:migrate && sequelize-cli db:seed:all",
     "db:check": "node scripts/db-check.js",
     "check": "node scripts/ci-check.js",
-    "test": "jest --runInBand --globalSetup ./tests/setup/global-setup.js",
+    "test": "jest --runInBand",
     "start:render": "sequelize-cli db:migrate --env production && node scripts/create-admin.js && node src/server.js",
     "docs:dictionary": "node scripts/make-data-dictionary.js",
-    "docs:api": "node scripts/make-api-reference.js"
+    "docs:api": "node scripts/make-api-reference.js",
+    "test:coverage": "jest --runInBand --coverage"
   },
   "engines": {
     "node": ">=22"
@@ -46,5 +47,17 @@
     "jest": "^30.5.2",
     "newman": "^6.2.3",
     "supertest": "^7.3.2"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "globalSetup": "./tests/setup/global-setup.js",
+    "collectCoverageFrom": [
+      "src/**/*.js",
+      "!src/server.js"
+    ],
+    "coverageReporters": [
+      "text-summary",
+      "html"
+    ]
   }
 }

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790">
+<defs>
+      <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#64748b"/></marker>
+      <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#2563eb"/></marker>
+    </defs>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="36" y="43" font-family="Arial" font-size="25" font-weight="bold" fill="#0f172a">LibraQuest API | Class Diagram</text>
+<text x="36" y="68" font-family="Arial" font-size="12" fill="#64748b">Core Sequelize models and their principal attributes and associations</text>
+<rect x="40" y="115" width="320" height="150" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="40" y="115" width="5" height="150" rx="2" fill="#0d9488" stroke="#0d9488" stroke-width="1.5"/>
+<text x="56" y="139" font-family="Arial" font-size="15" fill="#0f172a" font-weight="bold" text-anchor="start">User</text>
+<text x="56" y="162" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">user_id: INTEGER (PK)</text>
+<text x="56" y="181" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">school_id: STRING (unique)</text>
+<text x="56" y="200" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">full_name, email, role</text>
+<text x="56" y="219" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">password_hash: STRING (nullable)</text>
+<rect x="440" y="115" width="320" height="150" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="440" y="115" width="5" height="150" rx="2" fill="#7c3aed" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="456" y="139" font-family="Arial" font-size="15" fill="#0f172a" font-weight="bold" text-anchor="start">QuestionSet</text>
+<text x="456" y="162" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">set_id: INTEGER (PK)</text>
+<text x="456" y="181" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">host_id: INTEGER (FK)</text>
+<text x="456" y="200" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">title, description, subject</text>
+<text x="456" y="219" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">grade_level, is_public, cover_image</text>
+<rect x="840" y="115" width="320" height="150" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="840" y="115" width="5" height="150" rx="2" fill="#7c3aed" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="856" y="139" font-family="Arial" font-size="15" fill="#0f172a" font-weight="bold" text-anchor="start">Question</text>
+<text x="856" y="162" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">question_id: INTEGER (PK)</text>
+<text x="856" y="181" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">set_id: INTEGER (FK)</text>
+<text x="856" y="200" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">question_text</text>
+<text x="856" y="219" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">option_a, option_b, option_c, option_d</text>
+<text x="856" y="238" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">correct_option</text>
+<rect x="40" y="455" width="320" height="150" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="40" y="455" width="5" height="150" rx="2" fill="#2563eb" stroke="#2563eb" stroke-width="1.5"/>
+<text x="56" y="479" font-family="Arial" font-size="15" fill="#0f172a" font-weight="bold" text-anchor="start">GameSession</text>
+<text x="56" y="502" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">session_id: INTEGER (PK)</text>
+<text x="56" y="521" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">host_id: INTEGER (FK)</text>
+<text x="56" y="540" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">question_set_id: INTEGER (FK)</text>
+<text x="56" y="559" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">join_code, status, started_at, ended_at</text>
+<text x="56" y="578" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">max_players</text>
+<rect x="440" y="455" width="320" height="150" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="440" y="455" width="5" height="150" rx="2" fill="#2563eb" stroke="#2563eb" stroke-width="1.5"/>
+<text x="456" y="479" font-family="Arial" font-size="15" fill="#0f172a" font-weight="bold" text-anchor="start">Player</text>
+<text x="456" y="502" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">player_id: INTEGER (PK)</text>
+<text x="456" y="521" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">session_id: INTEGER (FK)</text>
+<text x="456" y="540" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">user_id: INTEGER (FK)</text>
+<text x="456" y="559" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">nickname, total_stars</text>
+<text x="456" y="578" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">total_response_time, completed</text>
+<rect x="840" y="455" width="320" height="190" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="840" y="455" width="5" height="190" rx="2" fill="#d97706" stroke="#d97706" stroke-width="1.5"/>
+<text x="856" y="479" font-family="Arial" font-size="15" fill="#0f172a" font-weight="bold" text-anchor="start">PlayerQuestionAttempt</text>
+<text x="856" y="502" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">attempt_id: INTEGER (PK)</text>
+<text x="856" y="521" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">player_id: INTEGER (FK)</text>
+<text x="856" y="540" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">question_id: INTEGER (FK)</text>
+<text x="856" y="559" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">sequence_position, choice_order</text>
+<text x="856" y="578" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">started_at, answered_at, selected_option</text>
+<text x="856" y="597" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">is_correct, response_time_ms, stars_awarded</text>
+<line x1="360" y1="175" x2="440" y2="175" stroke="#64748b" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<text x="400" y="169" font-family="Arial" font-size="11" fill="#64748b" font-weight="normal" text-anchor="middle">1 : many</text>
+<line x1="760" y1="175" x2="840" y2="175" stroke="#64748b" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<text x="800" y="169" font-family="Arial" font-size="11" fill="#64748b" font-weight="normal" text-anchor="middle">1 : many</text>
+<line x1="200" y1="265" x2="200" y2="455" stroke="#64748b" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<text x="200" y="354" font-family="Arial" font-size="11" fill="#64748b" font-weight="normal" text-anchor="middle">1 : many</text>
+<line x1="360" y1="530" x2="440" y2="530" stroke="#64748b" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<text x="400" y="524" font-family="Arial" font-size="11" fill="#64748b" font-weight="normal" text-anchor="middle">1 : many</text>
+<line x1="760" y1="530" x2="840" y2="530" stroke="#64748b" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<text x="800" y="524" font-family="Arial" font-size="11" fill="#64748b" font-weight="normal" text-anchor="middle">1 : many</text>
+<line x1="1000" y1="265" x2="1000" y2="455" stroke="#64748b" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<text x="1000" y="354" font-family="Arial" font-size="11" fill="#64748b" font-weight="normal" text-anchor="middle">1 : many</text>
+<path d="M300 115 V90 H800 V420 H600 V455" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="790" y="410" font-family="Arial" font-size="11" fill="#64748b" text-anchor="middle">User 1 : many Player</text>
+<path d="M500 265 V410 H330 V455" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="410" y="402" font-family="Arial" font-size="11" fill="#64748b" text-anchor="middle">QuestionSet 1 : many GameSession</text>
+<text x="40" y="700" font-family="Arial" font-size="13" fill="#475569" font-weight="normal" text-anchor="start">PK = primary key     FK = foreign key     Associations are defined in src/models/index.js.</text>
+<text x="40" y="725" font-family="Arial" font-size="12" fill="#64748b" font-weight="normal" text-anchor="start">The model associations describe one-to-many relationships.</text>
+</svg>
