@@ -21,7 +21,7 @@ const loginSchoolId = () =>
     .withMessage('school_id must be text')
     .bail()
     .trim()
-    .matches(/^(SOR-\d{4}|\d{4}-\d{4})$/)
+    .matches(/^(SOR-\d{4}|\d{4}-\d{4}|ADMIN[A-Za-z0-9_-]{1,20})$/)
     .withMessage('school_id must use a valid school ID format');
 
 const password = () =>
