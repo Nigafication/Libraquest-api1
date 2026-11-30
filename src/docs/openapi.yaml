@@ -3,16 +3,17 @@
 # (the check needs at least 15 operations, each with a summary and its responses).
 openapi: 3.0.3
 info:
-  title: CHANGE_ME Your Game API
+  title: LibraQuest API
   version: 1.0.0
   description: >
-    CHANGE_ME: one paragraph about your game. Implements Hub Contract v1.3. Every error answers { "error": { "code",
-    "message" } }.
-
+    LibraQuest is a speed-based library quiz game. Hosts manage question sets
+    and game sessions, players join and participate, and the Library Game Hub
+    retrieves completed game results. This API implements Hub Contract v1.3.
+    Every error uses the standard { "error": { "code", "message" } } format.
 
     Log in with POST /auth/login, then click Authorize and paste the token.
   contact:
-    name: CHANGE_ME your name (your GitHub username)
+    name: Hubert Toquero (Nigafication)
 servers:
   - url: /api/v1
     description: This server
@@ -140,6 +141,78 @@ components:
         pages:
           type: integer
           example: 3
+    QuestionSet:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        subject:
+          type: string
+        description:
+          type: string
+          nullable: true
+        grade_level:
+          type: string
+          nullable: true
+        is_public:
+          type: boolean
+        cover_image:
+          type: string
+          nullable: true
+          description: Public URL path of the uploaded cover image
+        host_id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    GameSession:
+      type: object
+      properties:
+        code:
+          type: string
+          example: "583921"
+        status:
+          type: string
+          enum:
+            - LOBBY
+            - RUNNING
+            - CLOSED
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        ended_at:
+          type: string
+          format: date-time
+          nullable: true
+        question_set_id:
+          type: integer
+    Player:
+      type: object
+      properties:
+        player_id:
+          type: integer
+        nickname:
+          type: string
+        score:
+          type: integer
+        completed:
+          type: boolean
+    PlayerJoin:
+      allOf:
+        - $ref: "#/components/schemas/Player"
+        - type: object
+          properties:
+            rejoined:
+              type: boolean
+            session:
+              $ref: "#/components/schemas/GameSession"
+
 paths:
   /health:
     get:
@@ -312,3 +385,618 @@ paths:
                     $ref: "#/components/schemas/User"
         "401":
           $ref: "#/components/responses/Unauthorized"
+
+  /question-sets:
+    get:
+      tags:
+        - Question Sets
+      summary: List the authenticated host's question sets with pagination and sorting
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          description: Page number, starting at 1
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          description: Number of question sets per page
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+        - name: sort
+          in: query
+          description: Field used to sort question sets
+          schema:
+            type: string
+            enum:
+              - set_id
+              - title
+              - subject
+              - grade_level
+              - createdAt
+            default: set_id
+        - name: order
+          in: query
+          description: Sort direction
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+      responses:
+        "200":
+          description: Paginated question sets
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/QuestionSet"
+                  meta:
+                    $ref: "#/components/schemas/Meta"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags:
+        - Question Sets
+      summary: Create a question set
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - subject
+              properties:
+                title:
+                  type: string
+                  minLength: 3
+                  maxLength: 80
+                subject:
+                  type: string
+                  minLength: 1
+                  maxLength: 50
+                description:
+                  type: string
+                  maxLength: 1000
+                  nullable: true
+                grade_level:
+                  type: string
+                  maxLength: 20
+                  nullable: true
+                is_public:
+                  type: boolean
+      responses:
+        "201":
+          description: Question set created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionSet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /question-sets/{id}/cover:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    post:
+      tags:
+        - Question Sets
+      summary: Upload or replace a question set cover image
+      description: Upload one PNG or JPEG image, up to 1 MB. Only the owning host or an admin may upload.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - cover
+              properties:
+                cover:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Cover image uploaded successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionSet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "413":
+          description: Uploaded file exceeds 1 MB
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /question-sets/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    get:
+      tags:
+        - Question Sets
+      summary: Get a question set by ID
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Question set details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionSet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags:
+        - Question Sets
+      summary: Update a question set
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  minLength: 3
+                  maxLength: 80
+                subject:
+                  type: string
+                  minLength: 1
+                  maxLength: 50
+                description:
+                  type: string
+                  maxLength: 1000
+                  nullable: true
+                grade_level:
+                  type: string
+                  maxLength: 20
+                  nullable: true
+                is_public:
+                  type: boolean
+      responses:
+        "200":
+          description: Updated question set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionSet"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags:
+        - Question Sets
+      summary: Delete a question set
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Question set deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
+  /sessions:
+    post:
+      tags:
+        - Sessions
+      summary: Create a new game session from an owned question set
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - question_set_id
+              properties:
+                question_set_id:
+                  type: integer
+                  minimum: 1
+                  example: 1
+      responses:
+        "201":
+          description: Session created in LOBBY status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameSession"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /sessions/{code}:
+    parameters:
+      - name: code
+        in: path
+        required: true
+        description: Six-digit session join code
+        schema:
+          type: string
+          pattern: '^[1-9][0-9]{5}$'
+    get:
+      tags:
+        - Sessions
+      summary: Get public information about a game session
+      responses:
+        "200":
+          description: Session information
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameSession"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags:
+        - Sessions
+      summary: Start or close a game session
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - RUNNING
+                    - CLOSED
+      responses:
+        "200":
+          description: Session status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameSession"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
+  /sessions/{code}/players:
+    parameters:
+      - name: code
+        in: path
+        required: true
+        description: Six-digit session join code
+        schema:
+          type: string
+          pattern: '^[1-9][0-9]{5}$'
+    post:
+      tags:
+        - Players
+      summary: Join a lobby using a player nickname
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nickname
+              properties:
+                nickname:
+                  type: string
+                  minLength: 2
+                  maxLength: 20
+                  example: Bookworm
+      responses:
+        "201":
+          description: Player joined the session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerJoin"
+        "200":
+          description: Existing player seat returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerJoin"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    get:
+      tags:
+        - Players
+      summary: List players and session information
+      responses:
+        "200":
+          description: Session and its players
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  session:
+                    $ref: "#/components/schemas/GameSession"
+                  players:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Player"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+
+  /sessions/{code}/leaderboard:
+    parameters:
+      - name: code
+        in: path
+        required: true
+        description: Six-digit session join code
+        schema:
+          type: string
+          pattern: '^[1-9][0-9]{5}$'
+    get:
+      tags:
+        - Players
+      summary: Get the session leaderboard
+      description: Players are ordered by total stars, response time, then player ID.
+      responses:
+        "200":
+          description: Session leaderboard
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  session:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      status:
+                        type: string
+                        enum:
+                          - LOBBY
+                          - RUNNING
+                          - CLOSED
+                  leaderboard:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        rank:
+                          type: integer
+                        player_id:
+                          type: integer
+                        nickname:
+                          type: string
+                        total_stars:
+                          type: integer
+                        total_response_time:
+                          type: number
+                        completed:
+                          type: boolean
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /sessions/{code}/questions/current:
+    parameters:
+      - name: code
+        in: path
+        required: true
+        description: Six-digit session join code
+        schema:
+          type: string
+          pattern: '^[1-9][0-9]{5}$'
+    get:
+      tags:
+        - Gameplay
+      summary: Get the authenticated player's current question
+      description: Initializes and persists a randomized 10-question sequence and choice order for the player. The correct answer is never returned.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current question or completed gameplay summary
+          content:
+            application/json:
+              examples:
+                currentQuestion:
+                  summary: Active question
+                  value:
+                    completed: false
+                    position: 1
+                    total_questions: 10
+                    question: Which section of a book lists its chapters?
+                    options:
+                      - label: A
+                        text: Index
+                      - label: B
+                        text: Table of contents
+                      - label: C
+                        text: Glossary
+                      - label: D
+                        text: Bibliography
+                    time_limit_seconds: 30
+                    remaining_seconds: 28
+                completed:
+                  summary: All questions answered or timed out
+                  value:
+                    completed: true
+                    total_stars: 0
+                    total_response_time: 245.5
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
+  /sessions/{code}/questions/{position}/answer:
+    parameters:
+      - name: code
+        in: path
+        required: true
+        description: Six-digit session join code
+        schema:
+          type: string
+          pattern: '^[1-9][0-9]{5}$'
+      - name: position
+        in: path
+        required: true
+        description: Current question position, from 1 to 10
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 10
+    post:
+      tags:
+        - Gameplay
+      summary: Submit an answer for the current question
+      description: Submit the displayed choice label. The server checks the answer and calculates response time. Late answers are rejected as timeouts.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - answer
+              properties:
+                answer:
+                  type: string
+                  enum:
+                    - A
+                    - B
+                    - C
+                    - D
+                  description: The displayed option label, not the original question option.
+      responses:
+        "200":
+          description: Answer accepted or timed out
+          content:
+            application/json:
+              examples:
+                accepted:
+                  summary: Answer accepted
+                  value:
+                    accepted: true
+                    timed_out: false
+                    position: 1
+                    is_correct: true
+                    response_time_ms: 4200
+                    stars_awarded: 0
+                    total_stars: 0
+                timedOut:
+                  summary: Answer submitted after the time limit
+                  value:
+                    accepted: false
+                    timed_out: true
+                    position: 1
+                    stars_awarded: 0
+                    total_stars: 0
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
