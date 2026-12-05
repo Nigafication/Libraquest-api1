@@ -1,15 +1,21 @@
 const repository = require('../repositories/question-set.repository');
-const { forbidden, notFound } = require('../errors/app-error');
+const { forbidden, notFound, conflict } = require('../errors/app-error');
 const { toOffset, envelope } = require('../utils/paginate');
 
-async function findOrFail(id) {
-  const row = await repository.findById(id);
+async function findOrFail(id, options = {}) {
+  const row = await repository.findById(id, options);
   if (!row) throw notFound('QUESTION_SET_NOT_FOUND', `No question set has the id ${id}.`);
   return row;
 }
 
 function isOwner(row, user) {
   return row.host_id === user.user_id || String(user.role || '').toUpperCase() === 'ADMIN';
+}
+
+async function ensureNotInUse(row) {
+  if (await repository.hasSessionsForSet(row.set_id)) {
+    throw conflict("QUESTION_SET_IN_USE", "This question set is already used by a game and cannot be modified.");
+  }
 }
 
 async function list(user, options = {}) {
@@ -27,6 +33,7 @@ async function list(user, options = {}) {
     page,
     limit,
     sort,
+    ...(options.q ? { q: options.q } : {}),
     order,
   });
 
@@ -37,8 +44,8 @@ function create(data, user) {
   return repository.create({ ...data, host_id: user.user_id });
 }
 
-async function get(id, user) {
-  const row = await findOrFail(id);
+async function get(id, user, options = {}) {
+  const row = await findOrFail(id, options);
   if (!row.is_public && !isOwner(row, user)) {
     throw forbidden('This question set is private to its host.');
   }
@@ -50,6 +57,7 @@ async function authorizeCoverUpload(id, user) {
   if (!isOwner(row, user)) {
     throw forbidden('This question set belongs to another host.');
   }
+  await ensureNotInUse(row);
   return row;
 }
 
@@ -62,6 +70,7 @@ async function update(id, changes, user) {
   if (!isOwner(row, user)) {
     throw forbidden('This question set belongs to another host.');
   }
+  await ensureNotInUse(row);
   return repository.update(row, changes);
 }
 
@@ -70,6 +79,7 @@ async function remove(id, user) {
   if (!isOwner(row, user)) {
     throw forbidden('This question set belongs to another host.');
   }
+  await ensureNotInUse(row);
   await repository.remove(row);
 }
 

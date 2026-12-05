@@ -4,6 +4,7 @@ const service = require('../../src/services/question-set.service');
 jest.mock('../../src/repositories/question-set.repository', () => ({
   findPage: jest.fn(),
   findById: jest.fn(),
+  hasSessionsForSet: jest.fn(),
   create: jest.fn(),
   update: jest.fn(),
   remove: jest.fn(),
@@ -231,5 +232,87 @@ describe('question-set.service', () => {
 
       expect(repository.remove).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('question-set.service search', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  test('passes the search term while preserving the host ownership filter', async () => {
+    repository.findPage.mockResolvedValue({ rows: [], count: 0 });
+
+    await service.list(
+      { user_id: 12, role: 'HOST' },
+      { q: 'science' }
+    );
+
+    expect(repository.findPage).toHaveBeenCalledWith(
+      { host_id: 12 },
+      expect.objectContaining({
+        page: 1,
+        limit: 10,
+        sort: 'set_id',
+        order: 'asc',
+        q: 'science',
+      })
+    );
+  });
+
+  test('allows an admin to search without a host ownership filter', async () => {
+    repository.findPage.mockResolvedValue({ rows: [], count: 0 });
+
+    await service.list(
+      { user_id: 99, role: 'ADMIN' },
+      { q: 'science' }
+    );
+
+    expect(repository.findPage).toHaveBeenCalledWith(
+      {},
+      expect.objectContaining({ q: 'science' })
+    );
+  });
+});
+
+describe('question-set.service in-use guards', () => {
+  const host = { user_id: 12, role: 'HOST' };
+  const questionSet = { set_id: 7, host_id: 12, is_public: false };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    repository.findById.mockResolvedValue(questionSet);
+    repository.hasSessionsForSet.mockResolvedValue(true);
+  });
+
+  test('blocks cover upload authorization when the set has sessions', async () => {
+    await expect(
+      service.authorizeCoverUpload(7, host)
+    ).rejects.toMatchObject({
+      status: 409,
+      code: 'QUESTION_SET_IN_USE',
+    });
+
+    expect(repository.update).not.toHaveBeenCalled();
+  });
+
+  test('blocks updating a question set when it has sessions', async () => {
+    await expect(
+      service.update(7, { title: 'Updated title' }, host)
+    ).rejects.toMatchObject({
+      status: 409,
+      code: 'QUESTION_SET_IN_USE',
+    });
+
+    expect(repository.update).not.toHaveBeenCalled();
+  });
+
+  test('blocks removing a question set when it has sessions', async () => {
+    await expect(
+      service.remove(7, host)
+    ).rejects.toMatchObject({
+      status: 409,
+      code: 'QUESTION_SET_IN_USE',
+    });
+
+    expect(repository.remove).not.toHaveBeenCalled();
   });
 });

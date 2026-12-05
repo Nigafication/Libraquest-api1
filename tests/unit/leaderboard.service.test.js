@@ -82,6 +82,19 @@ describe('leaderboard.service', () => {
     });
   });
 
+  test('assigns shared ranks to players with equal stars', async () => {
+    playerRepository.findAllBySession.mockResolvedValue([
+      { player_id: 10, nickname: 'Rina', total_stars: 45, total_response_time: 12000, completed: true },
+      { player_id: 11, nickname: 'Dale', total_stars: 30, total_response_time: 15000, completed: true },
+      { player_id: 12, nickname: 'Pao', total_stars: 30, total_response_time: 16000, completed: true },
+      { player_id: 13, nickname: 'Ana', total_stars: 10, total_response_time: 18000, completed: true },
+    ]);
+
+    const result = await service.getLeaderboard('ABC123');
+
+    expect(result.leaderboard.map((player) => player.rank)).toEqual([1, 2, 2, 4]);
+  });
+
   test('returns an empty leaderboard when the session has no players', async () => {
     playerRepository.findAllBySession.mockResolvedValue([]);
 

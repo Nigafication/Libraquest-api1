@@ -325,7 +325,6 @@ describe('gameplay.service', () => {
         accepted: true,
         timed_out: false,
         position: 1,
-        is_correct: true,
         stars_awarded: 5,
       });
       expect(attempts[0]).toMatchObject({
@@ -342,7 +341,6 @@ describe('gameplay.service', () => {
 
       expect(result).toMatchObject({
         accepted: true,
-        is_correct: false,
         stars_awarded: 0,
       });
       expect(attempts[0].selected_option).toBe('B');

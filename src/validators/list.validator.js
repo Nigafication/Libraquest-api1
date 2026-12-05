@@ -1,4 +1,4 @@
-// Shared rules for ?page and ?limit on every list endpoint.
+// Shared rules for pagination, sorting, and search on list endpoints.
 const { query } = require('express-validator');
 
 const pageRules = [
@@ -6,8 +6,6 @@ const pageRules = [
   query('limit').optional().isInt({ min: 1, max: 50 }).withMessage('limit must be 1 to 50').toInt(),
 ];
 
-// sort may only name a column on this list, so nobody can sort by password_hash
-// or inject SQL through the URL.
 function sortRules(columns) {
   return [
     query('sort').optional().isIn(columns).withMessage(`sort must be one of: ${columns.join(', ')}`),
@@ -15,4 +13,9 @@ function sortRules(columns) {
   ];
 }
 
-module.exports = { pageRules, sortRules };
+const searchRules = [
+  query('q').optional().isString().trim().isLength({ max: 100 })
+    .withMessage('q must be a search string up to 100 characters'),
+];
+
+module.exports = { pageRules, sortRules, searchRules };

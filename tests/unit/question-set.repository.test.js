@@ -1,4 +1,5 @@
 jest.mock('../../src/models', () => ({
+  Question: {},
   QuestionSet: {
     findAndCountAll: jest.fn(),
     findByPk: jest.fn(),
@@ -6,7 +7,7 @@ jest.mock('../../src/models', () => ({
   },
 }));
 
-const { QuestionSet } = require('../../src/models');
+const { QuestionSet, Question } = require('../../src/models');
 const repository = require('../../src/repositories/question-set.repository');
 
 describe('question-set.repository', () => {
@@ -93,7 +94,20 @@ describe('question-set.repository', () => {
 
       await expect(repository.findById(5)).resolves.toBe(questionSet);
 
-      expect(QuestionSet.findByPk).toHaveBeenCalledWith(5);
+      expect(QuestionSet.findByPk).toHaveBeenCalledWith(5, {});
+    });
+
+    test('includes questions when requested', async () => {
+      const questionSet = { set_id: 5 };
+      QuestionSet.findByPk.mockResolvedValue(questionSet);
+
+      await expect(
+        repository.findById(5, { includeQuestions: true })
+      ).resolves.toBe(questionSet);
+
+      expect(QuestionSet.findByPk).toHaveBeenCalledWith(5, {
+        include: [{ model: Question }],
+      });
     });
 
     test('returns null when the question set does not exist', async () => {
@@ -141,5 +155,47 @@ describe('question-set.repository', () => {
 
       expect(questionSet.destroy).toHaveBeenCalledTimes(1);
     });
+  });
+});
+
+describe('question-set.repository search', () => {
+  const { Op } = require('sequelize');
+
+  beforeEach(() => jest.clearAllMocks());
+
+  test('searches title, subject, and description case-insensitively', async () => {
+    const where = { host_id: 12 };
+    QuestionSet.findAndCountAll.mockResolvedValue({ rows: [], count: 0 });
+
+    await repository.findPage(where, {
+      limit: 10,
+      offset: 0,
+      sort: 'set_id',
+      order: 'asc',
+      q: 'science',
+    });
+
+    const query = QuestionSet.findAndCountAll.mock.calls[0][0];
+
+    expect(query.where.host_id).toBe(12);
+    expect(query.where[Op.or]).toEqual([
+      { title: { [Op.iLike]: '%science%' } },
+      { subject: { [Op.iLike]: '%science%' } },
+      { description: { [Op.iLike]: '%science%' } },
+    ]);
+  });
+
+  test('does not add search conditions when q is omitted', async () => {
+    const where = { host_id: 12 };
+    QuestionSet.findAndCountAll.mockResolvedValue({ rows: [], count: 0 });
+
+    await repository.findPage(where, {
+      limit: 10,
+      offset: 0,
+      sort: 'set_id',
+      order: 'asc',
+    });
+
+    expect(where[Op.or]).toBeUndefined();
   });
 });

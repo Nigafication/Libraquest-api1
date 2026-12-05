@@ -2,10 +2,11 @@ const { matchedData } = require('express-validator');
 const service = require('../services/question.service');
 
 async function list(req, res) {
-  const { setId } = matchedData(req);
-  const questions = await service.list(setId, req.user);
+  const { setId } = matchedData(req, { locations: ['params'] });
+  const options = matchedData(req, { locations: ['query'] });
+  const questions = await service.list(setId, req.user, options);
 
-  res.status(200).json({ data: questions });
+  res.status(200).json(questions);
 }
 
 async function create(req, res) {

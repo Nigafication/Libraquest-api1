@@ -3,8 +3,23 @@ const fs = require('fs/promises');
 const path = require('path');
 const service = require('../services/question-set.service');
 
-function toJson(row) {
+function questionToJson(question) {
   return {
+    question_id: question.question_id,
+    set_id: question.set_id,
+    question_text: question.question_text,
+    option_a: question.option_a,
+    option_b: question.option_b,
+    option_c: question.option_c,
+    option_d: question.option_d,
+    correct_option: question.correct_option,
+    created_at: question.createdAt,
+    updated_at: question.updatedAt,
+  };
+}
+
+function toJson(row) {
+  const result = {
     id: row.set_id,
     title: row.title,
     subject: row.subject,
@@ -16,6 +31,12 @@ function toJson(row) {
     created_at: row.createdAt,
     updated_at: row.updatedAt,
   };
+
+  if (Array.isArray(row.Questions)) {
+    result.questions = row.Questions.map(questionToJson);
+  }
+
+  return result;
 }
 
 async function list(req, res) {
@@ -29,8 +50,11 @@ async function list(req, res) {
 }
 
 async function get(req, res) {
-  const { id } = matchedData(req);
-  res.status(200).json(toJson(await service.get(id, req.user)));
+  const { id } = matchedData(req, { locations: ['params'] });
+  const query = matchedData(req, { locations: ['query'] });
+  const options = { includeQuestions: query.include === 'questions' };
+
+  res.status(200).json(toJson(await service.get(id, req.user, options)));
 }
 
 async function create(req, res) {
@@ -40,7 +64,7 @@ async function create(req, res) {
 
 async function update(req, res) {
   const data = matchedData(req, { locations: ['body'] });
-  const { id } = matchedData(req);
+  const { id } = matchedData(req, { locations: ['params'] });
   res.status(200).json(toJson(await service.update(id, data, req.user)));
 }
 
@@ -72,7 +96,7 @@ async function uploadCover(req, res, next) {
 }
 
 async function remove(req, res) {
-  const { id } = matchedData(req);
+  const { id } = matchedData(req, { locations: ['params'] });
   await service.remove(id, req.user);
   res.status(204).end();
 }

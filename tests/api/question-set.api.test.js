@@ -1,5 +1,5 @@
 const { app, request, bearer } = require('../setup/helpers');
-const { QuestionSet, sequelize } = require('../../src/models');
+const { QuestionSet, Question, sequelize } = require('../../src/models');
 
 describe('Question set API', () => {
   let hostToken;
@@ -7,9 +7,9 @@ describe('Question set API', () => {
   const createdSetIds = [];
 
   const temporarySets = [
-    { title: 'Pagination Alpha', subject: 'Testing' },
-    { title: 'Pagination Charlie', subject: 'Testing' },
-    { title: 'Pagination Bravo', subject: 'Testing' },
+    { title: 'Pagination Alpha', subject: 'SearchSubjectAlpha', description: 'SearchDescriptionAlpha' },
+    { title: 'Pagination Charlie', subject: 'SearchSubjectCharlie', description: 'SearchDescriptionCharlie' },
+    { title: 'Pagination Bravo', subject: 'SearchSubjectBravo', description: 'SearchDescriptionBravo' },
   ];
 
   beforeAll(async () => {
@@ -56,6 +56,49 @@ describe('Question set API', () => {
     expect(otherSets.status).toBe(200);
     expect(otherSets.body.data.length).toBe(1);
     expect(otherSets.body.data[0].host_id).toBe(5);
+  });
+
+  test('includes serialized questions when requested', async () => {
+    const setId = createdSetIds[0];
+    const question = await Question.create({
+      set_id: setId,
+      question_text: 'What is the correct answer?',
+      option_a: 'Option A',
+      option_b: 'Option B',
+      option_c: 'Option C',
+      option_d: 'Option D',
+      correct_option: 'B',
+    });
+
+    try {
+      const included = await request(app)
+        .get(`/api/v1/question-sets/${setId}?include=questions`)
+        .set('Authorization', hostToken);
+
+      const omitted = await request(app)
+        .get(`/api/v1/question-sets/${setId}`)
+        .set('Authorization', hostToken);
+
+      expect(included.status).toBe(200);
+      expect(included.body.questions).toHaveLength(1);
+      expect(included.body.questions[0]).toEqual(expect.objectContaining({
+        question_id: question.question_id,
+        set_id: setId,
+        question_text: 'What is the correct answer?',
+        option_a: 'Option A',
+        option_b: 'Option B',
+        option_c: 'Option C',
+        option_d: 'Option D',
+        correct_option: 'B',
+        created_at: expect.any(String),
+        updated_at: expect.any(String),
+      }));
+
+      expect(omitted.status).toBe(200);
+      expect(omitted.body).not.toHaveProperty('questions');
+    } finally {
+      await question.destroy();
+    }
   });
 
   test('list response includes pagination metadata', async () => {
@@ -120,6 +163,64 @@ describe('Question set API', () => {
   ])('invalid %s query parameter is rejected', async (parameter, value) => {
     const response = await request(app)
       .get(`/api/v1/question-sets?${parameter}=${value}`)
+      .set('Authorization', hostToken);
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_FAILED');
+  });
+
+  test('searches question sets by title', async () => {
+    const response = await request(app)
+      .get('/api/v1/question-sets?q=Pagination%20Alpha')
+      .set('Authorization', hostToken);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data).toHaveLength(1);
+    expect(response.body.data[0].title).toBe('Pagination Alpha');
+  });
+
+  test('searches question sets by subject', async () => {
+    const response = await request(app)
+      .get('/api/v1/question-sets?q=SearchSubjectCharlie')
+      .set('Authorization', hostToken);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data).toHaveLength(1);
+    expect(response.body.data[0].title).toBe('Pagination Charlie');
+  });
+
+  test('searches question sets by description', async () => {
+    const response = await request(app)
+      .get('/api/v1/question-sets?q=SearchDescriptionBravo')
+      .set('Authorization', hostToken);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data).toHaveLength(1);
+    expect(response.body.data[0].title).toBe('Pagination Bravo');
+  });
+
+  test('search is case-insensitive', async () => {
+    const response = await request(app)
+      .get('/api/v1/question-sets?q=searchsubjectalpha')
+      .set('Authorization', hostToken);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data).toHaveLength(1);
+    expect(response.body.data[0].title).toBe('Pagination Alpha');
+  });
+
+  test('search preserves host ownership restrictions', async () => {
+    const response = await request(app)
+      .get('/api/v1/question-sets?q=SearchSubjectAlpha')
+      .set('Authorization', otherHostToken);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data).toHaveLength(0);
+  });
+
+  test('rejects a search term longer than 100 characters', async () => {
+    const response = await request(app)
+      .get(`/api/v1/question-sets?q=${'a'.repeat(101)}`)
       .set('Authorization', hostToken);
 
     expect(response.status).toBe(400);

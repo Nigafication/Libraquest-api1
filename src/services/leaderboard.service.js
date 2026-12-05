@@ -14,19 +14,34 @@ async function getLeaderboard(code) {
 
   const players = await playerRepository.findAllBySession(session.session_id);
 
-  return {
-    session: {
-      code: session.join_code,
-      status: session.status,
-    },
-    leaderboard: players.map((player, index) => ({
-      rank: index + 1,
+  let rank = 0;
+  let previousStars = null;
+
+  const leaderboard = players.map((player, index) => {
+    const stars = Number(player.total_stars);
+
+    if (index === 0 || stars !== previousStars) {
+      rank = index + 1;
+    }
+
+    previousStars = stars;
+
+    return {
+      rank,
       player_id: player.player_id,
       nickname: player.nickname,
       total_stars: player.total_stars,
       total_response_time: player.total_response_time,
       completed: player.completed,
-    })),
+    };
+  });
+
+  return {
+    session: {
+      code: session.join_code,
+      status: session.status,
+    },
+    leaderboard,
   };
 }
 

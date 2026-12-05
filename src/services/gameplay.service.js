@@ -386,7 +386,6 @@ async function submitAnswer(code, position, answer, user) {
       accepted: true,
       timed_out: false,
       position,
-      is_correct: isCorrect,
       response_time_ms: responseTimeMs,
       stars_awarded: starsAwarded,
       total_stars: player.total_stars,

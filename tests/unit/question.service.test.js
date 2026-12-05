@@ -1,9 +1,16 @@
+jest.mock("../../src/models", () => ({
+  sequelize: {
+    transaction: jest.fn(async (callback) => callback({ transactionId: "test" })),
+  },
+}));
+
 const questionRepository = require('../../src/repositories/question.repository');
 const questionSetRepository = require('../../src/repositories/question-set.repository');
+const { sequelize } = require('../../src/models');
 const service = require('../../src/services/question.service');
 
 jest.mock('../../src/repositories/question.repository', () => ({
-  findAllBySet: jest.fn(),
+  findPageBySet: jest.fn(),
   findBySetAndId: jest.fn(),
   create: jest.fn(),
   update: jest.fn(),
@@ -12,6 +19,7 @@ jest.mock('../../src/repositories/question.repository', () => ({
 
 jest.mock('../../src/repositories/question-set.repository', () => ({
   findById: jest.fn(),
+  hasSessionsForSet: jest.fn(),
 }));
 
 describe('question.service', () => {
@@ -49,32 +57,56 @@ describe('question.service', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     questionSetRepository.findById.mockResolvedValue(questionSet);
+    questionSetRepository.hasSessionsForSet.mockResolvedValue(false);
   });
 
   describe('list', () => {
     test('returns serialized questions to the owner', async () => {
-      questionRepository.findAllBySet.mockResolvedValue([question]);
+      questionRepository.findPageBySet.mockResolvedValue({ rows: [question], count: 1 });
 
-      await expect(service.list(7, host)).resolves.toEqual([
+      await expect(service.list(7, host)).resolves.toEqual({ data: [
         expectedQuestion,
-      ]);
+      ], meta: { page: 1, limit: 10, total: 1, pages: 1 } });
 
       expect(questionSetRepository.findById).toHaveBeenCalledWith(7);
-      expect(questionRepository.findAllBySet).toHaveBeenCalledWith(7);
+      expect(questionRepository.findPageBySet).toHaveBeenCalledWith(7, { limit: 10, offset: 0, sort: 'question_id', order: 'asc', q: undefined });
+    });
+
+    test("supports custom pagination, sorting, and search", async () => {
+      questionRepository.findPageBySet.mockResolvedValue({ rows: [question], count: 21 });
+
+      await expect(service.list(7, host, {
+        page: 2,
+        limit: 5,
+        sort: "question_text",
+        order: "desc",
+        q: "math",
+      })).resolves.toEqual({
+        data: [expectedQuestion],
+        meta: { page: 2, limit: 5, total: 21, pages: 5 },
+      });
+
+      expect(questionRepository.findPageBySet).toHaveBeenCalledWith(7, {
+        limit: 5,
+        offset: 5,
+        sort: "question_text",
+        order: "desc",
+        q: "math",
+      });
     });
 
     test('allows an admin to list questions', async () => {
-      questionRepository.findAllBySet.mockResolvedValue([]);
+      questionRepository.findPageBySet.mockResolvedValue({ rows: [], count: 0 });
 
-      await expect(service.list(7, admin)).resolves.toEqual([]);
+      await expect(service.list(7, admin)).resolves.toEqual({ data: [], meta: { page: 1, limit: 10, total: 0, pages: 0 } });
     });
 
     test('allows an admin role with different capitalization', async () => {
-      questionRepository.findAllBySet.mockResolvedValue([]);
+      questionRepository.findPageBySet.mockResolvedValue({ rows: [], count: 0 });
 
       await expect(
         service.list(7, { user_id: 99, role: 'admin' })
-      ).resolves.toEqual([]);
+      ).resolves.toEqual({ data: [], meta: { page: 1, limit: 10, total: 0, pages: 0 } });
     });
 
     test('rejects another host from listing questions', async () => {
@@ -83,7 +115,7 @@ describe('question.service', () => {
         code: 'FORBIDDEN',
       });
 
-      expect(questionRepository.findAllBySet).not.toHaveBeenCalled();
+      expect(questionRepository.findPageBySet).not.toHaveBeenCalled();
     });
 
     test('rejects listing questions from a missing question set', async () => {
@@ -95,7 +127,7 @@ describe('question.service', () => {
         message: 'No question set has the id 404.',
       });
 
-      expect(questionRepository.findAllBySet).not.toHaveBeenCalled();
+      expect(questionRepository.findPageBySet).not.toHaveBeenCalled();
     });
   });
 
@@ -115,10 +147,11 @@ describe('question.service', () => {
         expectedQuestion
       );
 
-      expect(questionRepository.create).toHaveBeenCalledWith({
-        ...data,
-        set_id: 7,
-      });
+      expect(sequelize.transaction).toHaveBeenCalledTimes(1);
+      expect(questionRepository.create).toHaveBeenCalledWith(
+        { ...data, set_id: 7 },
+        { transaction: { transactionId: "test" } }
+      );
     });
 
     test('allows an admin to create a question', async () => {
@@ -280,13 +313,30 @@ describe('question.service', () => {
       expect(questionRepository.findBySetAndId).not.toHaveBeenCalled();
     });
   });
+  test("blocks question changes when the set is already in use", async () => {
+    questionSetRepository.hasSessionsForSet.mockResolvedValue(true);
+
+    await expect(service.create(7, { question_text: "New question" }, host))
+      .rejects.toMatchObject({ status: 409, code: "QUESTION_SET_IN_USE" });
+
+    await expect(service.update(7, 5, { question_text: "Updated" }, host))
+      .rejects.toMatchObject({ status: 409, code: "QUESTION_SET_IN_USE" });
+
+    await expect(service.remove(7, 5, host))
+      .rejects.toMatchObject({ status: 409, code: "QUESTION_SET_IN_USE" });
+
+    expect(questionRepository.create).not.toHaveBeenCalled();
+    expect(questionRepository.findBySetAndId).not.toHaveBeenCalled();
+    expect(questionRepository.remove).not.toHaveBeenCalled();
+  });
+
   test("rejects a user without a role", async () => {
     await expect(service.list(7, { user_id: 34 })).rejects.toMatchObject({
       status: 403,
       code: "FORBIDDEN",
     });
 
-    expect(questionRepository.findAllBySet).not.toHaveBeenCalled();
+    expect(questionRepository.findPageBySet).not.toHaveBeenCalled();
   });
 
 });

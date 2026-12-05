@@ -70,7 +70,7 @@ Correct answers receive stars based on the portion of the time limit used:
 | Over 50%, but strictly before the time limit | 1 |
 | Incorrect answer or timeout | 0 |
 
-The service saves each attempt and updates the player's total stars and total response time. A player is marked as completed after all assigned questions have been processed. The leaderboard ranks players by total stars, then by lower total response time.
+The service saves each attempt, including correctness, and updates the player's total stars and total response time. Correctness is stored internally but is omitted from successful player-facing answer responses. Duplicate or stale answer submissions are rejected with HTTP 409 (`QUESTION_NOT_CURRENT`). A player is marked as completed after all assigned questions have been processed. The leaderboard orders players by total stars, then by lower total response time. Players with equal total stars share the same competition rank, and the next rank is skipped accordingly.
 
 ## 4. Security
 
@@ -93,21 +93,26 @@ JWT secrets, database credentials, Hub keys, and administrator credentials are c
 
 The project uses Jest and Supertest for automated unit and HTTP API tests.
 
-The latest recorded full Jest regression run completed successfully:
+The latest regular full Jest regression run was completed on December 5, 2026:
 
-- **Test suites passed:** 13
-- **Tests passed:** 86
-- **Snapshots:** 0
-- **Statement coverage:** 89.64%
-- **Branch coverage:** 66.02%
-- **Function coverage:** 89.53%
-- **Line coverage:** 90.30%
+- **Test suites passed:** 34
+- **Tests passed:** 316
+- **Failures:** 0
+
+The focused gameplay and leaderboard regression run on December 5, 2026, also passed 3 suites and 31 tests, with no failures.
+
+A separate coverage-enabled Jest run on December 1, 2026, passed 33 suites and 291 tests, with no failures. Its coverage results were:
+
+- **Statement coverage:** 99.03% (2,466/2,490)
+- **Branch coverage:** 96.00% (408/425)
+- **Function coverage:** 100% (148/148)
+- **Line coverage:** 99.03% (2,466/2,490)
 
 The tests cover authentication, password handling, request validation, question-set operations, cover uploads, session behavior, gameplay scoring, API documentation, and Hub results. The gameplay scoring utility has 100% statement, branch, function, and line coverage.
 
-The original Postman collection is available at `postman/libraquest-week11.postman_collection.json`. A separate safe-run collection, `postman/libraquest-week11.safe-run.postman_collection.json`, was used for the latest recorded collection run. It completed with 53 requests passed, 0 failures, and 116 assertions passed. The safe-run version omits a destructive delete request that could affect existing development data.
+The original Postman collection is available at `postman/libraquest-week11.postman_collection.json`. The separate safe-run collection, `postman/libraquest-week11.safe-run.postman_collection.json`, completed 53 requests. The original November 30 JUnit report contains 116 test cases, with 0 failures and 0 errors. A subsequent December 1 run initially recorded 3 failures in the Hub results suite. After using the runtime Hub key, the successful rerun recorded 123 JUnit test cases, with 0 failures and 0 errors across 53 request suites. Sixteen request suites had no assertions in the original report. The safe-run version omits a destructive delete request that could affect existing development data.
 
-These results describe the recorded test runs. The separate `npm run check` script has not been run and is not included as a completed quality result.
+The official `npm run check` script was also run on December 1, 2026, against the isolated disposable database `libraquest_api_ci_audit`. All 27 checks passed, with 0 failures. The development and test databases were not targeted by this run.
 
 ## 6. Deployment
 
@@ -126,7 +131,7 @@ The Render start command runs production migrations, attempts to create the init
 
 Required deployment environment variables include `DATABASE_URL`, `HUB_API_KEY`, `JWT_SECRET`, `CORS_ORIGINS`, `ADMIN_SCHOOL_ID`, and `ADMIN_PASSWORD`.
 
-**Deployment status:** A live production URL has not yet been verified. The production base URL must be added after deployment is completed.
+**Deployment status:** The API is deployed on Render at https://libraquest-api.onrender.com. The production health endpoint is https://libraquest-api.onrender.com/api/v1/health. Recorded production smoke checks include a successful health check, administrator login, and question-set CRUD operations. These checks confirm selected production functionality but do not represent comprehensive production, security, load, or gameplay testing.
 
 The Render configuration currently specifies the free plan. Its resource limits and possible cold starts should be considered when testing the frontend.
 

@@ -96,7 +96,7 @@ describe('question.repository', () => {
       Question.create.mockResolvedValue(created);
 
       await expect(repository.create(data)).resolves.toBe(created);
-      expect(Question.create).toHaveBeenCalledWith(data);
+      expect(Question.create).toHaveBeenCalledWith(data, {});
     });
   });
 

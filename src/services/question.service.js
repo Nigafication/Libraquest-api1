@@ -1,14 +1,14 @@
+const { sequelize } = require('../models');
 const questionRepository = require('../repositories/question.repository');
 const questionSetRepository = require('../repositories/question-set.repository');
-const { forbidden, notFound, badRequest } = require('../errors/app-error');
+const { forbidden, notFound, badRequest, conflict } = require('../errors/app-error');
+const { toOffset, envelope } = require('../utils/paginate');
 
 async function findSetOrFail(setId) {
   const questionSet = await questionSetRepository.findById(setId);
-
   if (!questionSet) {
     throw notFound('QUESTION_SET_NOT_FOUND', `No question set has the id ${setId}.`);
   }
-
   return questionSet;
 }
 
@@ -18,12 +18,16 @@ function isOwner(questionSet, user) {
 
 async function authorizeSet(setId, user) {
   const questionSet = await findSetOrFail(setId);
-
   if (!isOwner(questionSet, user)) {
     throw forbidden('This question set belongs to another host.');
   }
-
   return questionSet;
+}
+
+async function ensureNotInUse(questionSet) {
+  if (await questionSetRepository.hasSessionsForSet(questionSet.set_id)) {
+    throw conflict('QUESTION_SET_IN_USE', 'Questions in this set cannot be modified after a game uses it.');
+  }
 }
 
 function questionJson(question) {
@@ -41,47 +45,59 @@ function questionJson(question) {
   };
 }
 
-async function list(setId, user) {
+async function list(setId, user, options = {}) {
   await authorizeSet(setId, user);
 
-  const questions = await questionRepository.findAllBySet(setId);
-  return questions.map(questionJson);
-}
+  const page = options.page ?? 1;
+  const limit = options.limit ?? 10;
+  const sort = options.sort ?? 'question_id';
+  const order = options.order ?? 'asc';
 
-async function create(setId, data, user) {
-  await authorizeSet(setId, user);
-
-  const question = await questionRepository.create({
-    ...data,
-    set_id: setId,
+  const { rows, count } = await questionRepository.findPageBySet(setId, {
+    ...toOffset({ page, limit }),
+    sort,
+    order,
+    q: options.q,
   });
 
-  return questionJson(question);
+  return envelope(rows.map(questionJson), count, { page, limit });
+}
+async function create(setId, data, user) {
+  const questionSet = await authorizeSet(setId, user);
+  await ensureNotInUse(questionSet);
+
+  return sequelize.transaction(async (transaction) => {
+    const question = await questionRepository.create(
+      { ...data, set_id: setId },
+      { transaction }
+    );
+
+    return questionJson(question);
+  });
 }
 
 async function update(setId, questionId, changes, user) {
-  await authorizeSet(setId, user);
+  const questionSet = await authorizeSet(setId, user);
+  await ensureNotInUse(questionSet);
 
   if (Object.keys(changes).length === 0) {
     throw badRequest('EMPTY_UPDATE', 'Provide at least one question field to update.');
   }
 
   const question = await questionRepository.findBySetAndId(setId, questionId);
-
   if (!question) {
     throw notFound('QUESTION_NOT_FOUND', `No question has the id ${questionId} in this question set.`);
   }
 
   await questionRepository.update(question, changes);
-
   return questionJson(question);
 }
 
 async function remove(setId, questionId, user) {
-  await authorizeSet(setId, user);
+  const questionSet = await authorizeSet(setId, user);
+  await ensureNotInUse(questionSet);
 
   const question = await questionRepository.findBySetAndId(setId, questionId);
-
   if (!question) {
     throw notFound('QUESTION_NOT_FOUND', `No question has the id ${questionId} in this question set.`);
   }
@@ -89,9 +105,4 @@ async function remove(setId, questionId, user) {
   await questionRepository.remove(question);
 }
 
-module.exports = {
-  list,
-  create,
-  update,
-  remove,
-};
+module.exports = { list, create, update, remove };

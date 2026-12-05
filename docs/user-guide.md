@@ -3,7 +3,7 @@
 This guide explains how players, hosts, and administrators interact with the LibraQuest backend.
 
 **Local API base URL:** `http://localhost:3001/api/v1`
-**Production API base URL:** Not yet verified.
+**Production API base URL:** `https://libraquest-api.onrender.com/api/v1`.
 **API documentation:** Swagger UI is available at `/docs/` when the server is running.
 
 ## 1. Players
@@ -60,7 +60,7 @@ Correct answers earn stars based on how quickly they are submitted:
 - **1 star:** Answered after 50%, but strictly before the time limit expires.
 - **0 stars:** Incorrect answer or timeout.
 
-The API saves each answer attempt and updates the player's `total_stars` and `total_response_time`. A player is marked as completed after all questions have been processed. The leaderboard orders players by total stars, then by lower total response time.
+The API saves each answer attempt, including its correctness, and updates the player's `total_stars` and `total_response_time`. Correctness is retained internally and is not returned in successful player-facing answer responses. A duplicate or stale answer submission is rejected with HTTP 409 (`QUESTION_NOT_CURRENT`). A player is marked as completed after all questions have been processed. The leaderboard orders players by total stars, then by lower total response time. Players with equal total stars share the same competition rank, and the next rank is skipped accordingly.
 
 ## 2. Hosts
 

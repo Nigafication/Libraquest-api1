@@ -182,8 +182,17 @@ describe('Gameplay API', () => {
 
       expect(answered.status).toBe(200);
       expect(answered.body.accepted).toBe(true);
-      expect(answered.body.is_correct).toBe(true);
+      expect(answered.body).not.toHaveProperty('is_correct');
       expect(answered.body.stars_awarded).toBe(5);
+      if (index === 0) {
+        const duplicateAnswer = await request(app)
+          .post(`/api/v1/sessions/${code}/questions/${current.body.position}/answer`)
+          .set('Authorization', playerToken)
+          .send({ answer: correctDisplayedChoice.label });
+
+        expect(duplicateAnswer.status).toBe(409);
+        expect(duplicateAnswer.body.error.code).toBe('QUESTION_NOT_CURRENT');
+      }
     }
 
     const completed = await request(app)

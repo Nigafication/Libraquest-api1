@@ -184,7 +184,7 @@ Question time limits:
 - Questions 4–7: 25 seconds each.
 - Questions 8–10: 15 seconds each.
 
-The server records answer attempts, response times, and stars. The in-game leaderboard ranks players by total stars, then by lower total response time.
+The server records answer attempts, response times, and stars. The in-game leaderboard orders players by total stars, then by lower total response time. Players with equal total stars share the same competition rank, and the next rank is skipped accordingly. Answer correctness is stored in the database but is not included in successful player-facing answer responses. A duplicate or stale answer submission is rejected with HTTP 409 (`QUESTION_NOT_CURRENT`).
 
 ## Database structure
 
