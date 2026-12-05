@@ -1,7 +1,7 @@
-# dependencies - anyone can rebuild these with "npm install"
+# dependencies
 node_modules/
 
-# secrets - never commit real passwords
+# secrets
 .env
 
 # editor and OS noise
@@ -11,3 +11,10 @@ Thumbs.db
 
 # logs
 *.log
+
+# tests
+coverage/
+
+# uploaded files
+uploads/*/*
+!uploads/*/.gitkeep

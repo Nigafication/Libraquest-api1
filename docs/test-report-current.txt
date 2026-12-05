@@ -1,0 +1,216 @@
+LIBRAQUEST API
+SOFTWARE TEST REPORT
+
+Prepared: November 30, 2026
+Project version: 1.0.0
+Repository branch: feature/auth
+
+1. INTRODUCTION
+
+This report records the testing and verification evidence collected for the LibraQuest API as of November 30, 2026. It summarizes automated test results, API collection verification, local security-related checks, continuous integration evidence, and production deployment checks. Results are distinguished from historical measurements and items that remain unverified.
+
+2. TESTING SCOPE
+
+Testing and verification covered API functionality, gameplay scoring, authentication, authorization, CORS behavior, API documentation, database state, code coverage, continuous integration, and selected production endpoints and administrator operations.
+
+Local automated and API tests were performed. The deployed Render API was also checked for health, administrator authentication, and administrator question-set CRUD operations. This report does not claim a full production penetration test, load test, or complete browser security assessment.
+
+3. TEST ENVIRONMENT
+
+Application: Node.js and Express
+Database: PostgreSQL with Sequelize
+Automated testing: Jest and Supertest
+API verification: Postman, Newman, and curl
+API documentation: OpenAPI and Swagger UI
+Repository branch: feature/auth
+Local API base: http://localhost:3001/api/v1
+Swagger UI: http://localhost:3001/api/v1/docs/
+OpenAPI document: http://localhost:3001/api/v1/openapi.json
+Production API: https://libraquest-api.onrender.com
+Production health: https://libraquest-api.onrender.com/api/v1/health
+
+4. AUTOMATED TEST RESULTS
+
+Latest full Jest regression run
+
+Test suites passed: 14 / 14
+Tests passed: 93 / 93
+Failed tests: 0
+
+Command used:
+npm test
+
+The package test script runs Jest in-band with tests/setup/global-setup.js. The test setup selects NODE_ENV=test and uses the separate libraquest_api_test database. The test database connection was checked successfully before the latest run.
+
+Latest output:
+Test Suites: 14 passed, 14 total
+Tests: 93 passed, 93 total
+Snapshots: 0 total
+
+The latest run included API tests for gameplay, sessions, authentication, question sets, administrator authorization, cover uploads, example routes, and documentation, as well as unit tests for passwords, authentication validation and services, administrator bootstrap, and gameplay scoring.
+
+Gameplay scoring rules previously verified by unit tests:
+- Correct answers receive 5 stars when answered within the first 25% of the question time limit.
+- Correct answers receive 3 stars after 25% and through 50% of the limit.
+- Correct answers receive 1 star after 50% but strictly before the limit.
+- Incorrect answers and timeouts receive 0 stars.
+- Configured question limits are 30 seconds for Q1-Q3, 25 seconds for Q4-Q7, and 15 seconds for Q8-Q10.
+
+5. CODE COVERAGE
+
+Latest coverage run: November 30, 2026
+Test suites: 14 passed, 14 total
+Tests: 93 passed, 93 total
+Statements: 89.66% (772/861)
+Branches: 66.12% (205/310)
+Functions: 89.47% (153/171)
+Lines: 90.22% (729/808)
+
+Coverage output directory: coverage/audit-20261130/
+
+A dedicated Jest regression run with coverage enabled generated these measurements. The HTML, LCOV, and text-summary reports were saved in the coverage output directory.
+
+
+6. POSTMAN AND NEWMAN API VERIFICATION
+
+Safe-run collection:
+postman/libraquest-week11.safe-run.postman_collection.json
+
+Collection name: LibraQuest API - Weeks 11-13
+Collection format: Postman Collection v2.1
+Newman version: 6.2.3
+
+Collection inspection:
+Requests in collection: 53
+Requests with test scripts: 37
+Requests with pre-request scripts: 0
+
+JUnit XML evidence in docs/newman-results.xml:
+Request suites recorded: 53
+Individual test cases recorded: 116
+Failures: 0
+Errors: 0
+Request suites with zero assertions: 16
+Recorded execution time: 2.269 seconds
+
+The XML test-case total is 116. The 53 request suites are not 53 assertions. Sixteen request suites have no assertions recorded, so the report distinguishes requests executed from checks evaluated.
+
+The safe-run collection omitted a destructive delete request targeting a fixed question-set ID. The original Postman collection and backup files were preserved. Collection variables include credentials and tokens; their values are intentionally excluded from this report.
+
+7. AUTHENTICATION AND AUTHORIZATION
+
+Local checks previously recorded:
+- Login using the seeded HOST account returned HTTP 200 and a Bearer token.
+- GET /api/v1/auth/me with a Bearer token returned HTTP 200.
+- GET /api/v1/auth/me without a token returned HTTP 401 AUTH_REQUIRED.
+- GET /api/v1/results with the configured hub key returned HTTP 200.
+- GET /api/v1/results without the hub key returned HTTP 401 HUB_KEY_REQUIRED.
+
+Production administrator checks:
+- POST /api/v1/auth/login using the configured administrator account returned HTTP 200 and a Bearer token.
+- GET /api/v1/question-sets returned HTTP 200.
+- POST /api/v1/question-sets created a question set and returned HTTP 201.
+- GET /api/v1/question-sets/:id returned HTTP 200.
+- PATCH /api/v1/question-sets/:id returned HTTP 200.
+- DELETE /api/v1/question-sets/:id returned HTTP 204.
+- The temporary test question set was deleted successfully.
+
+These production checks establish the tested administrator login and question-set CRUD behavior. They do not establish that every production route or role boundary has been exhaustively tested.
+
+Credential handling:
+Credentials, API keys, passwords, and tokens are intentionally excluded from this report. Any credentials exposed during testing should be rotated before further use.
+
+8. SWAGGER AND OPENAPI VERIFICATION
+
+Previously observed local checks:
+- The local Swagger UI endpoint returned HTTP 200.
+- The OpenAPI JSON endpoint returned HTTP 200 and described 15 API paths.
+- The Swagger authorization interface displayed two security schemes: bearerAuth (HTTP Bearer JWT) and hubKey (X-Hub-Key header).
+- The hub-key protected results endpoint was checked with and without the key.
+
+9. CURL AND CORS SECURITY CHECKS
+
+Previously observed local curl checks:
+- Configured origin http://localhost:5173 received a successful CORS preflight (HTTP 204).
+- The preflight response included the configured Access-Control-Allow-Origin header.
+- An untrusted origin did not receive an Access-Control-Allow-Origin header.
+- A request from an untrusted origin could still receive an HTTP response through curl. This is expected: CORS controls browser access to responses; it is not server authentication.
+- The public health endpoint returned HTTP 200 when requested directly.
+
+These checks verify the observed responses. They do not replace a full penetration test or browser-based security assessment.
+
+10. DATABASE CHECK
+
+A previously recorded local database inspection reported six tables and 96 rows in total:
+game_sessions: 10
+player_question_attempts: 20
+players: 6
+question_sets: 11
+questions: 40
+users: 9
+Total: 96
+
+This is a recorded database snapshot, not a current row-count guarantee and not a load or performance test.
+
+The Jest global setup rebuilds the test database selected under NODE_ENV=test. The checked test database name was libraquest_api_test, separate from the development database libraquest_api. The database wipe script itself does not enforce a test-database suffix, so test execution must continue to use the verified test environment configuration. The protected course CI checker was not run as part of this report.
+
+11. CONTINUOUS INTEGRATION
+
+A historical GitHub Actions workflow run completed successfully.
+Run: #13
+Run ID: 46269324691
+Job ID: 141366428413
+Commit: 6c8fd72e6ccb3874f2f68462bf6b8d42e102d95b
+Observed result: All 27 checks passed
+Run URL: https://github.com/Nigafication/Libraquest-api1/actions/runs/46269324691
+
+This is evidence for the recorded workflow run and commit. It is not a claim that the workflow was rerun against the latest uncommitted working-tree changes.
+
+12. PRODUCTION DEPLOYMENT VERIFICATION
+
+The LibraQuest API is deployed on Render at:
+https://libraquest-api.onrender.com
+
+Observed production checks:
+- GET /api/v1/health returned a successful health response.
+- Administrator login at POST /api/v1/auth/login returned HTTP 200.
+- Administrator question-set listing returned HTTP 200.
+- Creating a question set returned HTTP 201.
+- Reading and updating the created question set returned HTTP 200.
+- Deleting the temporary question set returned HTTP 204.
+
+The administrator CRUD test record was deleted. These checks verify the specific production operations listed above. They are not a comprehensive production acceptance, availability, load, or security test.
+
+13. INCOMPLETE OR UNVERIFIED EVIDENCE
+
+The following items remain open or are not established by the evidence reviewed for this report:
+- Browser security testing: local curl and Swagger UI checks were recorded, but a separate browser security test session has not been documented as completed.
+- Role-boundary production testing: production administrator CRUD was verified; a separate production PLAYER-denial test was not confirmed in the reviewed evidence.
+- Pull requests: the required eight PRs have not been verified in the available records.
+- Release: no Git tag or formal release is claimed.
+- Full course-kit completion: individual implementation and test evidence still needs to be mapped against the official course rubric.
+- Full production testing: no comprehensive penetration test, load test, or full end-to-end production gameplay test is claimed.
+
+These items should remain open until the corresponding evidence is collected and checked.
+
+14. CONCLUSION
+
+The latest local Jest regression run passed all 14 suites and 93 tests. The safe-run Postman collection contains 53 requests, 37 requests with test scripts, and the associated JUnit XML records 116 test cases with zero failures and zero errors. Local authentication, Swagger/OpenAPI, CORS, and database checks were also recorded. A historical GitHub Actions run passed all 27 checks.
+
+Production verification has now been completed for the health endpoint, administrator login, and the tested administrator question-set CRUD operations. The evidence supports those specific behaviors, but it does not establish comprehensive production security, performance, or end-to-end gameplay readiness.
+
+The report therefore records substantial verified testing progress while retaining the remaining course, release, and browser-security items as open.
+
+15. EVIDENCE AND REPRODUCIBILITY NOTES
+
+Evidence files and records referenced:
+- docs/newman-results.xml
+- postman/libraquest-week11.safe-run.postman_collection.json
+- Existing Postman collection and backup files
+- Jest console output from the latest npm test run
+- Recorded Render health, administrator login, and CRUD checks
+- GitHub Actions run #13
+
+Sensitive credentials, API keys, passwords, and tokens are omitted. The original Postman collection and its backups were not replaced. Historical measurements are labeled as historical, and unverified requirements are not presented as completed.
+
+END OF REPORT

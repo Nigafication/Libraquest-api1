@@ -1,4 +1,9 @@
 module.exports = {
+  players_session_id_user_id_unique: {
+    status: 409,
+    code: 'PLAYER_ALREADY_JOINED',
+    message: 'This player already has a seat in this game.',
+  },
   players_session_id_nickname_unique: {
     status: 409,
     code: 'NICKNAME_TAKEN',

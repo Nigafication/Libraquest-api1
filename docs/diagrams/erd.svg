@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1250" height="820" viewBox="0 0 1250 820">
+<defs>
+      <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#64748b"/></marker>
+      <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#2563eb"/></marker>
+    </defs>
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="36" y="43" font-family="Arial" font-size="25" font-weight="bold" fill="#0f172a">LibraQuest API | Entity Relationship Diagram</text>
+<text x="36" y="68" font-family="Arial" font-size="12" fill="#64748b">Six main database tables and verified foreign-key relationships</text>
+<rect x="35" y="120" width="340" height="175" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="35" y="120" width="5" height="175" rx="2" fill="#0d9488" stroke="#0d9488" stroke-width="1.5"/>
+<text x="51" y="144" font-family="Arial" font-size="15" fill="#0f172a" font-weight="bold" text-anchor="start">users</text>
+<text x="51" y="167" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">PK user_id</text>
+<text x="51" y="186" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">school_id (unique)</text>
+<text x="51" y="205" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">full_name, email (unique)</text>
+<text x="51" y="224" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">role, password_hash</text>
+<text x="51" y="243" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">createdAt, updatedAt</text>
+<rect x="455" y="100" width="340" height="195" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="455" y="100" width="5" height="195" rx="2" fill="#7c3aed" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="471" y="124" font-family="Arial" font-size="15" fill="#0f172a" font-weight="bold" text-anchor="start">question_sets</text>
+<text x="471" y="147" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">PK set_id</text>
+<text x="471" y="166" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">FK host_id → users.user_id</text>
+<text x="471" y="185" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">title, description, subject</text>
+<text x="471" y="204" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">grade_level, is_public</text>
+<text x="471" y="223" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">cover_image, timestamps</text>
+<rect x="875" y="100" width="340" height="195" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="875" y="100" width="5" height="195" rx="2" fill="#7c3aed" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="891" y="124" font-family="Arial" font-size="15" fill="#0f172a" font-weight="bold" text-anchor="start">questions</text>
+<text x="891" y="147" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">PK question_id</text>
+<text x="891" y="166" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">FK set_id → question_sets.set_id</text>
+<text x="891" y="185" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">question_text</text>
+<text x="891" y="204" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">option_a, option_b, option_c, option_d</text>
+<text x="891" y="223" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">correct_option, timestamps</text>
+<rect x="35" y="475" width="340" height="195" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="35" y="475" width="5" height="195" rx="2" fill="#2563eb" stroke="#2563eb" stroke-width="1.5"/>
+<text x="51" y="499" font-family="Arial" font-size="15" fill="#0f172a" font-weight="bold" text-anchor="start">game_sessions</text>
+<text x="51" y="522" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">PK session_id</text>
+<text x="51" y="541" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">FK host_id → users.user_id</text>
+<text x="51" y="560" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">FK question_set_id → question_sets.set_id</text>
+<text x="51" y="579" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">join_code (unique), status</text>
+<text x="51" y="598" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">started_at, ended_at, max_players</text>
+<rect x="455" y="475" width="340" height="195" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="455" y="475" width="5" height="195" rx="2" fill="#2563eb" stroke="#2563eb" stroke-width="1.5"/>
+<text x="471" y="499" font-family="Arial" font-size="15" fill="#0f172a" font-weight="bold" text-anchor="start">players</text>
+<text x="471" y="522" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">PK player_id</text>
+<text x="471" y="541" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">FK session_id → game_sessions.session_id</text>
+<text x="471" y="560" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">FK user_id → users.user_id</text>
+<text x="471" y="579" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">nickname, total_stars</text>
+<text x="471" y="598" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">total_response_time, completed</text>
+<rect x="875" y="475" width="340" height="225" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="875" y="475" width="5" height="225" rx="2" fill="#d97706" stroke="#d97706" stroke-width="1.5"/>
+<text x="891" y="499" font-family="Arial" font-size="15" fill="#0f172a" font-weight="bold" text-anchor="start">player_question_attempts</text>
+<text x="891" y="522" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">PK attempt_id</text>
+<text x="891" y="541" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">FK player_id → players.player_id</text>
+<text x="891" y="560" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">FK question_id → questions.question_id</text>
+<text x="891" y="579" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">sequence_position, choice_order</text>
+<text x="891" y="598" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">started_at, answered_at, selected_option</text>
+<text x="891" y="617" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">is_correct, response_time_ms, stars_awarded</text>
+<line x1="375" y1="205" x2="455" y2="205" stroke="#64748b" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<text x="415" y="199" font-family="Arial" font-size="11" fill="#64748b" font-weight="normal" text-anchor="middle">1 : N host</text>
+<line x1="795" y1="205" x2="875" y2="205" stroke="#64748b" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<text x="835" y="199" font-family="Arial" font-size="11" fill="#64748b" font-weight="normal" text-anchor="middle">1 : N contains</text>
+<line x1="205" y1="295" x2="205" y2="475" stroke="#64748b" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<text x="205" y="379" font-family="Arial" font-size="11" fill="#64748b" font-weight="normal" text-anchor="middle">1 : N hosts</text>
+<line x1="375" y1="570" x2="455" y2="570" stroke="#64748b" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<text x="415" y="564" font-family="Arial" font-size="11" fill="#64748b" font-weight="normal" text-anchor="middle">1 : N has</text>
+<line x1="795" y1="570" x2="875" y2="570" stroke="#64748b" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<text x="835" y="564" font-family="Arial" font-size="11" fill="#64748b" font-weight="normal" text-anchor="middle">1 : N records</text>
+<line x1="1045" y1="295" x2="1045" y2="475" stroke="#64748b" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<text x="1045" y="379" font-family="Arial" font-size="11" fill="#64748b" font-weight="normal" text-anchor="middle">1 : N answered in</text>
+<path d="M500 295 V420 H340 V475" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="410" y="412" font-family="Arial" font-size="11" fill="#64748b" text-anchor="middle">QuestionSet 1 : N GameSession</text>
+<path d="M340 120 V85 H830 V450 H500 V475" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="800" y="440" font-family="Arial" font-size="11" fill="#64748b" text-anchor="middle">User 1 : N Player</text>
+<text x="35" y="740" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">Unique constraints: users.school_id, users.email, game_sessions.join_code, and (player_id, question_id) on player_question_attempts.</text>
+<text x="35" y="765" font-family="Arial" font-size="12" fill="#475569" font-weight="normal" text-anchor="start">Attempt records also enforce valid choice order, option values, response time and awarded-star values.</text>
+</svg>

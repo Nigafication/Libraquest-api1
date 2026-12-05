@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="850" viewBox="0 0 1100 850">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3z" fill="#64748b"/></marker>
+</defs>
+<rect width="1100" height="850" fill="#f8fafc"/>
+<text x="35" y="43" font-family="Arial" font-size="25" font-weight="bold" fill="#0f172a">LibraQuest API | Gameplay Activity Diagram</text>
+<text x="35" y="68" font-family="Arial" font-size="13" fill="#64748b">Server-side question, timer, answer and completion flow</text>
+
+<g font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke-width="1.5">
+  <rect x="370" y="100" width="360" height="48" rx="10" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="550" y="129" stroke="none" font-weight="bold">Player requests current question</text>
+
+  <rect x="370" y="185" width="360" height="48" rx="10" fill="#fff" stroke="#94a3b8"/>
+  <text x="550" y="214" stroke="none">Authenticate player and find active attempt</text>
+
+  <rect x="370" y="270" width="360" height="48" rx="10" fill="#fff" stroke="#94a3b8"/>
+  <text x="550" y="299" stroke="none">Start timer or calculate remaining time</text>
+
+  <path d="M550 365 L650 420 L550 475 L450 420 Z" fill="#fef3c7" stroke="#d97706"/>
+  <text x="550" y="416" stroke="none" font-weight="bold">Time expired?</text>
+
+  <rect x="80" y="520" width="330" height="55" rx="10" fill="#dcfce7" stroke="#86efac"/>
+  <text x="245" y="553" stroke="none" font-weight="bold">Return question and remaining time</text>
+
+  <rect x="690" y="520" width="330" height="55" rx="10" fill="#fee2e2" stroke="#fca5a5"/>
+  <text x="855" y="553" stroke="none" font-weight="bold">Record timeout and award 0 stars</text>
+
+  <rect x="80" y="625" width="330" height="55" rx="10" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="245" y="658" stroke="none" font-weight="bold">Player submits selected answer</text>
+
+  <rect x="690" y="625" width="330" height="55" rx="10" fill="#fff" stroke="#94a3b8"/>
+  <text x="855" y="658" stroke="none" font-weight="bold">Mark attempt as timed out</text>
+
+  <path d="M245 720 L345 770 L245 820 L145 770 Z" fill="#fef3c7" stroke="#d97706"/>
+  <text x="245" y="766" stroke="none" font-weight="bold">Correct answer?</text>
+
+  <rect x="410" y="745" width="280" height="55" rx="10" fill="#dcfce7" stroke="#86efac"/>
+  <text x="550" y="768" stroke="none" font-weight="bold">Award 5 / 3 / 1 stars</text>
+  <text x="550" y="785" stroke="none" font-size="11">Based on response time</text>
+
+  <rect x="750" y="745" width="270" height="55" rx="10" fill="#fee2e2" stroke="#fca5a5"/>
+  <text x="885" y="778" stroke="none" font-weight="bold">Award 0 stars</text>
+</g>
+
+<g fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)">
+  <path d="M550 148 V185"/>
+  <path d="M550 233 V270"/>
+  <path d="M550 318 V365"/>
+  <path d="M450 420 H245 V520"/>
+  <path d="M650 420 H855 V520"/>
+  <path d="M245 575 V625"/>
+  <path d="M855 575 V625"/>
+  <path d="M245 680 V720"/>
+  <path d="M345 770 H410"/>
+  <path d="M345 770 H750"/>
+</g>
+
+<g font-family="Arial" font-size="12" fill="#475569">
+  <text x="310" y="408">No</text>
+  <text x="770" y="408">Yes</text>
+  <text x="35" y="840">After processing each attempt, update player totals. When all 10 questions are processed, mark the player completed.</text>
+</g>
+</svg>

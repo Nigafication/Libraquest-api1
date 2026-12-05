@@ -1,0 +1,1976 @@
+{
+  "info": {
+    "name": "LibraQuest API - Weeks 11-13",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001/api/v1"
+    },
+    {
+      "key": "hubKey",
+      "value": "dev-hub-key"
+    },
+    {
+      "key": "host",
+      "value": "SOR-0001"
+    },
+    {
+      "key": "secondHost",
+      "value": "SOR-0005"
+    },
+    {
+      "key": "player",
+      "value": "SOR-0006"
+    },
+    {
+      "key": "setId",
+      "value": ""
+    },
+    {
+      "key": "code",
+      "value": ""
+    },
+    {
+      "key": "demoPassword",
+      "value": "Aklat-Demo-2026"
+    },
+    {
+      "key": "hostToken",
+      "value": ""
+    },
+    {
+      "key": "playerToken",
+      "value": ""
+    },
+    {
+      "key": "createdSetId",
+      "value": ""
+    },
+    {
+      "key": "newCode",
+      "value": ""
+    },
+    {
+      "key": "currentPosition",
+      "value": ""
+    },
+    {
+      "key": "answerLabel",
+      "value": ""
+    },
+    {
+      "key": "correctText1",
+      "value": ""
+    },
+    {
+      "key": "correctText2",
+      "value": ""
+    },
+    {
+      "key": "correctText3",
+      "value": ""
+    },
+    {
+      "key": "correctText4",
+      "value": ""
+    },
+    {
+      "key": "correctText5",
+      "value": ""
+    },
+    {
+      "key": "correctText6",
+      "value": ""
+    },
+    {
+      "key": "correctText7",
+      "value": ""
+    },
+    {
+      "key": "correctText8",
+      "value": ""
+    },
+    {
+      "key": "correctText9",
+      "value": ""
+    },
+    {
+      "key": "correctText10",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Host login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": \"{{host}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Host login succeeds', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('hostToken', data.token);",
+                  "  pm.test('Host token is returned', () => pm.expect(data.token).to.be.a('string'));",
+                  "  pm.test('Account has HOST role', () => pm.expect(data.user.role).to.eql('HOST'));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": \"{{player}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Player login succeeds', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('playerToken', data.token);",
+                  "  pm.test('Player token is returned', () => pm.expect(data.token).to.be.a('string'));",
+                  "  pm.test('Account has PLAYER role', () => pm.expect(data.user.role).to.eql('PLAYER'));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get current user (host)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "List own question sets",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Demo-User",
+            "value": "{{host}}",
+            "disabled": true
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{hostToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/question-sets"
+      }
+    },
+    {
+      "name": "Create question set",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Demo-User",
+            "value": "{{host}}",
+            "disabled": true
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{hostToken}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Philippine Literature\",\n  \"subject\": \"Literature\",\n  \"is_public\": true\n}"
+        },
+        "url": "{{baseUrl}}/question-sets"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Question set creation succeeds', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "  const id = pm.response.json().id;",
+              "  pm.collectionVariables.set('createdSetId', id);",
+              "  pm.collectionVariables.set('setId', id);",
+              "  pm.test('Created question set ID is returned', () => pm.expect(id).to.be.a('number'));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create gameplay question 01",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{hostToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/question-sets/{{createdSetId}}/questions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question_text\": \"Postman Gameplay Question 01\",\n  \"option_a\": \"Correct answer 01\",\n  \"option_b\": \"Incorrect answer 01 B\",\n  \"option_c\": \"Incorrect answer 01 C\",\n  \"option_d\": \"Incorrect answer 01 D\",\n  \"correct_option\": \"A\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Question 01 is created', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('questionId1', pm.response.json().question_id);",
+              "  pm.collectionVariables.set('correctText1', 'Correct answer 01');",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create gameplay question 02",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{hostToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/question-sets/{{createdSetId}}/questions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question_text\": \"Postman Gameplay Question 02\",\n  \"option_a\": \"Correct answer 02\",\n  \"option_b\": \"Incorrect answer 02 B\",\n  \"option_c\": \"Incorrect answer 02 C\",\n  \"option_d\": \"Incorrect answer 02 D\",\n  \"correct_option\": \"A\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Question 02 is created', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('questionId2', pm.response.json().question_id);",
+              "  pm.collectionVariables.set('correctText2', 'Correct answer 02');",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create gameplay question 03",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{hostToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/question-sets/{{createdSetId}}/questions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question_text\": \"Postman Gameplay Question 03\",\n  \"option_a\": \"Correct answer 03\",\n  \"option_b\": \"Incorrect answer 03 B\",\n  \"option_c\": \"Incorrect answer 03 C\",\n  \"option_d\": \"Incorrect answer 03 D\",\n  \"correct_option\": \"A\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Question 03 is created', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('questionId3', pm.response.json().question_id);",
+              "  pm.collectionVariables.set('correctText3', 'Correct answer 03');",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create gameplay question 04",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{hostToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/question-sets/{{createdSetId}}/questions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question_text\": \"Postman Gameplay Question 04\",\n  \"option_a\": \"Correct answer 04\",\n  \"option_b\": \"Incorrect answer 04 B\",\n  \"option_c\": \"Incorrect answer 04 C\",\n  \"option_d\": \"Incorrect answer 04 D\",\n  \"correct_option\": \"A\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Question 04 is created', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('questionId4', pm.response.json().question_id);",
+              "  pm.collectionVariables.set('correctText4', 'Correct answer 04');",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create gameplay question 05",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{hostToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/question-sets/{{createdSetId}}/questions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question_text\": \"Postman Gameplay Question 05\",\n  \"option_a\": \"Correct answer 05\",\n  \"option_b\": \"Incorrect answer 05 B\",\n  \"option_c\": \"Incorrect answer 05 C\",\n  \"option_d\": \"Incorrect answer 05 D\",\n  \"correct_option\": \"A\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Question 05 is created', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('questionId5', pm.response.json().question_id);",
+              "  pm.collectionVariables.set('correctText5', 'Correct answer 05');",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create gameplay question 06",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{hostToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/question-sets/{{createdSetId}}/questions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question_text\": \"Postman Gameplay Question 06\",\n  \"option_a\": \"Correct answer 06\",\n  \"option_b\": \"Incorrect answer 06 B\",\n  \"option_c\": \"Incorrect answer 06 C\",\n  \"option_d\": \"Incorrect answer 06 D\",\n  \"correct_option\": \"A\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Question 06 is created', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('questionId6', pm.response.json().question_id);",
+              "  pm.collectionVariables.set('correctText6', 'Correct answer 06');",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create gameplay question 07",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{hostToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/question-sets/{{createdSetId}}/questions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question_text\": \"Postman Gameplay Question 07\",\n  \"option_a\": \"Correct answer 07\",\n  \"option_b\": \"Incorrect answer 07 B\",\n  \"option_c\": \"Incorrect answer 07 C\",\n  \"option_d\": \"Incorrect answer 07 D\",\n  \"correct_option\": \"A\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Question 07 is created', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('questionId7', pm.response.json().question_id);",
+              "  pm.collectionVariables.set('correctText7', 'Correct answer 07');",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create gameplay question 08",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{hostToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/question-sets/{{createdSetId}}/questions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question_text\": \"Postman Gameplay Question 08\",\n  \"option_a\": \"Correct answer 08\",\n  \"option_b\": \"Incorrect answer 08 B\",\n  \"option_c\": \"Incorrect answer 08 C\",\n  \"option_d\": \"Incorrect answer 08 D\",\n  \"correct_option\": \"A\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Question 08 is created', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('questionId8', pm.response.json().question_id);",
+              "  pm.collectionVariables.set('correctText8', 'Correct answer 08');",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create gameplay question 09",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{hostToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/question-sets/{{createdSetId}}/questions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question_text\": \"Postman Gameplay Question 09\",\n  \"option_a\": \"Correct answer 09\",\n  \"option_b\": \"Incorrect answer 09 B\",\n  \"option_c\": \"Incorrect answer 09 C\",\n  \"option_d\": \"Incorrect answer 09 D\",\n  \"correct_option\": \"A\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Question 09 is created', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('questionId9', pm.response.json().question_id);",
+              "  pm.collectionVariables.set('correctText9', 'Correct answer 09');",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create gameplay question 10",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{hostToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/question-sets/{{createdSetId}}/questions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question_text\": \"Postman Gameplay Question 10\",\n  \"option_a\": \"Correct answer 10\",\n  \"option_b\": \"Incorrect answer 10 B\",\n  \"option_c\": \"Incorrect answer 10 C\",\n  \"option_d\": \"Incorrect answer 10 D\",\n  \"correct_option\": \"A\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Question 10 is created', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('questionId10', pm.response.json().question_id);",
+              "  pm.collectionVariables.set('correctText10', 'Correct answer 10');",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List all gameplay questions",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{hostToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/question-sets/{{createdSetId}}/questions"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Question list succeeds', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Question bank contains ten questions', () => pm.expect(data.data).to.have.lengthOf(10));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read one question set",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Demo-User",
+            "value": "{{host}}",
+            "disabled": true
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{hostToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/question-sets/{{setId}}"
+      }
+    },
+    {
+      "name": "Update question set",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Demo-User",
+            "value": "{{host}}",
+            "disabled": true
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{hostToken}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Library Fundamentals Updated\"\n}"
+        },
+        "url": "{{baseUrl}}/question-sets/{{setId}}"
+      }
+    },
+    {
+      "name": "Validation failure",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Demo-User",
+            "value": "{{host}}",
+            "disabled": true
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{hostToken}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"ab\",\n  \"is_public\": \"yes\"\n}"
+        },
+        "url": "{{baseUrl}}/question-sets"
+      }
+    },
+    {
+      "name": "Player forbidden from host module",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Demo-User",
+            "value": "{{player}}",
+            "disabled": true
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/question-sets"
+      }
+    },
+    {
+      "name": "Start session",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Demo-User",
+            "value": "{{host}}",
+            "disabled": true
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{hostToken}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question_set_id\": \"{{createdSetId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/sessions"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Session creation succeeds', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "  const code = pm.response.json().code;",
+              "  pm.collectionVariables.set('newCode', code);",
+              "  pm.collectionVariables.set('code', code);",
+              "  pm.test('New session code is returned', () => pm.expect(code).to.match(/^\\d{6}$/));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read session",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/sessions/{{code}}"
+      }
+    },
+    {
+      "name": "Join session",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Demo-User",
+            "value": "{{player}}",
+            "disabled": true
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nickname\": \"QuestPlayer\"\n}"
+        },
+        "url": "{{baseUrl}}/sessions/{{code}}/players"
+      }
+    },
+    {
+      "name": "Rejoin same session",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Demo-User",
+            "value": "{{player}}",
+            "disabled": true
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nickname\": \"DifferentNameIgnored\"\n}"
+        },
+        "url": "{{baseUrl}}/sessions/{{code}}/players"
+      }
+    },
+    {
+      "name": "List players",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/sessions/{{code}}/players"
+      }
+    },
+    {
+      "name": "Start session status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Demo-User",
+            "value": "{{host}}",
+            "disabled": true
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{hostToken}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"RUNNING\"\n}"
+        },
+        "url": "{{baseUrl}}/sessions/{{code}}"
+      }
+    },
+    {
+      "name": "Gameplay 1: Get current question",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/current"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Gameplay question 1 is retrieved', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Question is not marked completed prematurely', () => pm.expect(data.completed).to.eql(false));",
+              "  pm.test('Correct answer key is not exposed', () => pm.expect(data).not.to.have.property('correct_option'));",
+              "  const match = String(data.question || '').match(/Question\\s+(\\d+)/i);",
+              "  pm.test('Returned question belongs to the created bank', () => pm.expect(match).not.to.eql(null));",
+              "  if (match) {",
+              "    const questionNumber = Number(match[1]);",
+              "    const correctText = pm.collectionVariables.get(`correctText${questionNumber}`);",
+              "    const correctChoice = (data.options || []).find(option => option.text === correctText);",
+              "    pm.test('Correct answer is present among randomized choices', () => pm.expect(correctChoice).to.exist);",
+              "    if (correctChoice) {",
+              "      pm.collectionVariables.set('answerLabel', correctChoice.label);",
+              "      pm.collectionVariables.set('currentPosition', data.position);",
+              "    }",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay 1: Submit answer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/{{currentPosition}}/answer",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"answer\": \"{{answerLabel}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Answer 1 request succeeds', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Answer is accepted', () => pm.expect(data.accepted).to.eql(true));",
+              "  pm.test('Answer is correct', () => pm.expect(data.is_correct).to.eql(true));",
+              "  pm.test('Answer was not timed out', () => pm.expect(data.timed_out).to.eql(false));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay 2: Get current question",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/current"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Gameplay question 2 is retrieved', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Question is not marked completed prematurely', () => pm.expect(data.completed).to.eql(false));",
+              "  pm.test('Correct answer key is not exposed', () => pm.expect(data).not.to.have.property('correct_option'));",
+              "  const match = String(data.question || '').match(/Question\\s+(\\d+)/i);",
+              "  pm.test('Returned question belongs to the created bank', () => pm.expect(match).not.to.eql(null));",
+              "  if (match) {",
+              "    const questionNumber = Number(match[1]);",
+              "    const correctText = pm.collectionVariables.get(`correctText${questionNumber}`);",
+              "    const correctChoice = (data.options || []).find(option => option.text === correctText);",
+              "    pm.test('Correct answer is present among randomized choices', () => pm.expect(correctChoice).to.exist);",
+              "    if (correctChoice) {",
+              "      pm.collectionVariables.set('answerLabel', correctChoice.label);",
+              "      pm.collectionVariables.set('currentPosition', data.position);",
+              "    }",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay 2: Submit answer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/{{currentPosition}}/answer",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"answer\": \"{{answerLabel}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Answer 2 request succeeds', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Answer is accepted', () => pm.expect(data.accepted).to.eql(true));",
+              "  pm.test('Answer is correct', () => pm.expect(data.is_correct).to.eql(true));",
+              "  pm.test('Answer was not timed out', () => pm.expect(data.timed_out).to.eql(false));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay 3: Get current question",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/current"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Gameplay question 3 is retrieved', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Question is not marked completed prematurely', () => pm.expect(data.completed).to.eql(false));",
+              "  pm.test('Correct answer key is not exposed', () => pm.expect(data).not.to.have.property('correct_option'));",
+              "  const match = String(data.question || '').match(/Question\\s+(\\d+)/i);",
+              "  pm.test('Returned question belongs to the created bank', () => pm.expect(match).not.to.eql(null));",
+              "  if (match) {",
+              "    const questionNumber = Number(match[1]);",
+              "    const correctText = pm.collectionVariables.get(`correctText${questionNumber}`);",
+              "    const correctChoice = (data.options || []).find(option => option.text === correctText);",
+              "    pm.test('Correct answer is present among randomized choices', () => pm.expect(correctChoice).to.exist);",
+              "    if (correctChoice) {",
+              "      pm.collectionVariables.set('answerLabel', correctChoice.label);",
+              "      pm.collectionVariables.set('currentPosition', data.position);",
+              "    }",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay 3: Submit answer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/{{currentPosition}}/answer",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"answer\": \"{{answerLabel}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Answer 3 request succeeds', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Answer is accepted', () => pm.expect(data.accepted).to.eql(true));",
+              "  pm.test('Answer is correct', () => pm.expect(data.is_correct).to.eql(true));",
+              "  pm.test('Answer was not timed out', () => pm.expect(data.timed_out).to.eql(false));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay 4: Get current question",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/current"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Gameplay question 4 is retrieved', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Question is not marked completed prematurely', () => pm.expect(data.completed).to.eql(false));",
+              "  pm.test('Correct answer key is not exposed', () => pm.expect(data).not.to.have.property('correct_option'));",
+              "  const match = String(data.question || '').match(/Question\\s+(\\d+)/i);",
+              "  pm.test('Returned question belongs to the created bank', () => pm.expect(match).not.to.eql(null));",
+              "  if (match) {",
+              "    const questionNumber = Number(match[1]);",
+              "    const correctText = pm.collectionVariables.get(`correctText${questionNumber}`);",
+              "    const correctChoice = (data.options || []).find(option => option.text === correctText);",
+              "    pm.test('Correct answer is present among randomized choices', () => pm.expect(correctChoice).to.exist);",
+              "    if (correctChoice) {",
+              "      pm.collectionVariables.set('answerLabel', correctChoice.label);",
+              "      pm.collectionVariables.set('currentPosition', data.position);",
+              "    }",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay 4: Submit answer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/{{currentPosition}}/answer",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"answer\": \"{{answerLabel}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Answer 4 request succeeds', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Answer is accepted', () => pm.expect(data.accepted).to.eql(true));",
+              "  pm.test('Answer is correct', () => pm.expect(data.is_correct).to.eql(true));",
+              "  pm.test('Answer was not timed out', () => pm.expect(data.timed_out).to.eql(false));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay 5: Get current question",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/current"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Gameplay question 5 is retrieved', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Question is not marked completed prematurely', () => pm.expect(data.completed).to.eql(false));",
+              "  pm.test('Correct answer key is not exposed', () => pm.expect(data).not.to.have.property('correct_option'));",
+              "  const match = String(data.question || '').match(/Question\\s+(\\d+)/i);",
+              "  pm.test('Returned question belongs to the created bank', () => pm.expect(match).not.to.eql(null));",
+              "  if (match) {",
+              "    const questionNumber = Number(match[1]);",
+              "    const correctText = pm.collectionVariables.get(`correctText${questionNumber}`);",
+              "    const correctChoice = (data.options || []).find(option => option.text === correctText);",
+              "    pm.test('Correct answer is present among randomized choices', () => pm.expect(correctChoice).to.exist);",
+              "    if (correctChoice) {",
+              "      pm.collectionVariables.set('answerLabel', correctChoice.label);",
+              "      pm.collectionVariables.set('currentPosition', data.position);",
+              "    }",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay 5: Submit answer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/{{currentPosition}}/answer",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"answer\": \"{{answerLabel}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Answer 5 request succeeds', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Answer is accepted', () => pm.expect(data.accepted).to.eql(true));",
+              "  pm.test('Answer is correct', () => pm.expect(data.is_correct).to.eql(true));",
+              "  pm.test('Answer was not timed out', () => pm.expect(data.timed_out).to.eql(false));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay 6: Get current question",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/current"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Gameplay question 6 is retrieved', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Question is not marked completed prematurely', () => pm.expect(data.completed).to.eql(false));",
+              "  pm.test('Correct answer key is not exposed', () => pm.expect(data).not.to.have.property('correct_option'));",
+              "  const match = String(data.question || '').match(/Question\\s+(\\d+)/i);",
+              "  pm.test('Returned question belongs to the created bank', () => pm.expect(match).not.to.eql(null));",
+              "  if (match) {",
+              "    const questionNumber = Number(match[1]);",
+              "    const correctText = pm.collectionVariables.get(`correctText${questionNumber}`);",
+              "    const correctChoice = (data.options || []).find(option => option.text === correctText);",
+              "    pm.test('Correct answer is present among randomized choices', () => pm.expect(correctChoice).to.exist);",
+              "    if (correctChoice) {",
+              "      pm.collectionVariables.set('answerLabel', correctChoice.label);",
+              "      pm.collectionVariables.set('currentPosition', data.position);",
+              "    }",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay 6: Submit answer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/{{currentPosition}}/answer",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"answer\": \"{{answerLabel}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Answer 6 request succeeds', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Answer is accepted', () => pm.expect(data.accepted).to.eql(true));",
+              "  pm.test('Answer is correct', () => pm.expect(data.is_correct).to.eql(true));",
+              "  pm.test('Answer was not timed out', () => pm.expect(data.timed_out).to.eql(false));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay 7: Get current question",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/current"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Gameplay question 7 is retrieved', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Question is not marked completed prematurely', () => pm.expect(data.completed).to.eql(false));",
+              "  pm.test('Correct answer key is not exposed', () => pm.expect(data).not.to.have.property('correct_option'));",
+              "  const match = String(data.question || '').match(/Question\\s+(\\d+)/i);",
+              "  pm.test('Returned question belongs to the created bank', () => pm.expect(match).not.to.eql(null));",
+              "  if (match) {",
+              "    const questionNumber = Number(match[1]);",
+              "    const correctText = pm.collectionVariables.get(`correctText${questionNumber}`);",
+              "    const correctChoice = (data.options || []).find(option => option.text === correctText);",
+              "    pm.test('Correct answer is present among randomized choices', () => pm.expect(correctChoice).to.exist);",
+              "    if (correctChoice) {",
+              "      pm.collectionVariables.set('answerLabel', correctChoice.label);",
+              "      pm.collectionVariables.set('currentPosition', data.position);",
+              "    }",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay 7: Submit answer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/{{currentPosition}}/answer",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"answer\": \"{{answerLabel}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Answer 7 request succeeds', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Answer is accepted', () => pm.expect(data.accepted).to.eql(true));",
+              "  pm.test('Answer is correct', () => pm.expect(data.is_correct).to.eql(true));",
+              "  pm.test('Answer was not timed out', () => pm.expect(data.timed_out).to.eql(false));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay 8: Get current question",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/current"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Gameplay question 8 is retrieved', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Question is not marked completed prematurely', () => pm.expect(data.completed).to.eql(false));",
+              "  pm.test('Correct answer key is not exposed', () => pm.expect(data).not.to.have.property('correct_option'));",
+              "  const match = String(data.question || '').match(/Question\\s+(\\d+)/i);",
+              "  pm.test('Returned question belongs to the created bank', () => pm.expect(match).not.to.eql(null));",
+              "  if (match) {",
+              "    const questionNumber = Number(match[1]);",
+              "    const correctText = pm.collectionVariables.get(`correctText${questionNumber}`);",
+              "    const correctChoice = (data.options || []).find(option => option.text === correctText);",
+              "    pm.test('Correct answer is present among randomized choices', () => pm.expect(correctChoice).to.exist);",
+              "    if (correctChoice) {",
+              "      pm.collectionVariables.set('answerLabel', correctChoice.label);",
+              "      pm.collectionVariables.set('currentPosition', data.position);",
+              "    }",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay 8: Submit answer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/{{currentPosition}}/answer",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"answer\": \"{{answerLabel}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Answer 8 request succeeds', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Answer is accepted', () => pm.expect(data.accepted).to.eql(true));",
+              "  pm.test('Answer is correct', () => pm.expect(data.is_correct).to.eql(true));",
+              "  pm.test('Answer was not timed out', () => pm.expect(data.timed_out).to.eql(false));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay 9: Get current question",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/current"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Gameplay question 9 is retrieved', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Question is not marked completed prematurely', () => pm.expect(data.completed).to.eql(false));",
+              "  pm.test('Correct answer key is not exposed', () => pm.expect(data).not.to.have.property('correct_option'));",
+              "  const match = String(data.question || '').match(/Question\\s+(\\d+)/i);",
+              "  pm.test('Returned question belongs to the created bank', () => pm.expect(match).not.to.eql(null));",
+              "  if (match) {",
+              "    const questionNumber = Number(match[1]);",
+              "    const correctText = pm.collectionVariables.get(`correctText${questionNumber}`);",
+              "    const correctChoice = (data.options || []).find(option => option.text === correctText);",
+              "    pm.test('Correct answer is present among randomized choices', () => pm.expect(correctChoice).to.exist);",
+              "    if (correctChoice) {",
+              "      pm.collectionVariables.set('answerLabel', correctChoice.label);",
+              "      pm.collectionVariables.set('currentPosition', data.position);",
+              "    }",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay 9: Submit answer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/{{currentPosition}}/answer",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"answer\": \"{{answerLabel}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Answer 9 request succeeds', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Answer is accepted', () => pm.expect(data.accepted).to.eql(true));",
+              "  pm.test('Answer is correct', () => pm.expect(data.is_correct).to.eql(true));",
+              "  pm.test('Answer was not timed out', () => pm.expect(data.timed_out).to.eql(false));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay 10: Get current question",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/current"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Gameplay question 10 is retrieved', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Question is not marked completed prematurely', () => pm.expect(data.completed).to.eql(false));",
+              "  pm.test('Correct answer key is not exposed', () => pm.expect(data).not.to.have.property('correct_option'));",
+              "  const match = String(data.question || '').match(/Question\\s+(\\d+)/i);",
+              "  pm.test('Returned question belongs to the created bank', () => pm.expect(match).not.to.eql(null));",
+              "  if (match) {",
+              "    const questionNumber = Number(match[1]);",
+              "    const correctText = pm.collectionVariables.get(`correctText${questionNumber}`);",
+              "    const correctChoice = (data.options || []).find(option => option.text === correctText);",
+              "    pm.test('Correct answer is present among randomized choices', () => pm.expect(correctChoice).to.exist);",
+              "    if (correctChoice) {",
+              "      pm.collectionVariables.set('answerLabel', correctChoice.label);",
+              "      pm.collectionVariables.set('currentPosition', data.position);",
+              "    }",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay 10: Submit answer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/{{currentPosition}}/answer",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"answer\": \"{{answerLabel}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Answer 10 request succeeds', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Answer is accepted', () => pm.expect(data.accepted).to.eql(true));",
+              "  pm.test('Answer is correct', () => pm.expect(data.is_correct).to.eql(true));",
+              "  pm.test('Answer was not timed out', () => pm.expect(data.timed_out).to.eql(false));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay: Confirm player completion",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{playerToken}}",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/sessions/{{code}}/questions/current"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Completion check succeeds', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Player completed all ten questions', () => pm.expect(data.completed).to.eql(true));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gameplay: Retrieve leaderboard",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/sessions/{{code}}/leaderboard"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Leaderboard retrieval succeeds', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Leaderboard contains player entries', () => pm.expect(data.leaderboard).to.be.an('array').that.is.not.empty);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Close session",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Demo-User",
+            "value": "{{host}}",
+            "disabled": true
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{hostToken}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"CLOSED\"\n}"
+        },
+        "url": "{{baseUrl}}/sessions/{{code}}"
+      }
+    },
+    {
+      "name": "Hub results",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Hub-Key",
+            "value": "{{hubKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/results"
+      }
+    },
+    {
+      "name": "Question Set Enhancements",
+      "item": [
+        {
+          "name": "List question sets with pagination and sorting",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/question-sets?page=1&limit=10&sort=title&order=asc"
+          }
+        },
+        {
+          "name": "Upload question set cover (PNG fixture)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": "postman/fixtures/cover.png"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/question-sets/{{setId}}/cover",
+            "description": "Uploads the PNG fixture using the required multipart field named cover. Postman sets the multipart Content-Type boundary automatically."
+          }
+        }
+      ]
+    }
+  ]
+}
